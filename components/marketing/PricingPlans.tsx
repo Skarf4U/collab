@@ -1,154 +1,53 @@
+import { PlanPricingCard } from "@/components/marketing/PlanPricingCard";
 import { ChecklistIcon } from "@/components/marketing/ChecklistIcon";
 import {
   PricingPlanCta,
   type PlanCta,
 } from "@/components/marketing/PricingPlanCta";
+import { cn } from "@/lib/cn";
+import { getPlanTheme } from "@/lib/marketing/planThemes";
 import {
   PLANS,
   PRICING_FOOTNOTES,
   SHARED_FEATURES,
-  formatPlanPrice,
   type PlanId,
 } from "@/lib/marketing/plans";
-import { cn } from "@/lib/cn";
 
-const PLAN_THEMES: Record<
-  PlanId,
-  {
-    card: string;
-    badge: string;
-    title: string;
-    tagline: string;
-    price: string;
-    priceSuffix: string;
-    featureText: string;
-    iconClassName: string;
-    checkMark: string;
-    cta: string;
-  }
-> = {
-  pro: {
-    card: "bg-surface-muted text-zinc-950",
-    badge:
-      "inline-flex w-fit rounded-full bg-primary px-3 py-1 text-primary-foreground",
-    title: "text-zinc-950",
-    tagline: "text-muted-foreground",
-    price: "text-zinc-950",
-    priceSuffix: "text-muted-foreground",
-    featureText: "text-zinc-700",
-    iconClassName: "text-zinc-900",
-    checkMark: "#ffffff",
-    cta: "bg-zinc-950 text-white hover:bg-zinc-800",
-  },
-  team: {
-    card: "bg-zinc-950 text-white",
-    badge: "text-primary",
-    title: "text-white",
-    tagline: "text-zinc-400",
-    price: "text-white",
-    priceSuffix: "text-zinc-400",
-    featureText: "text-zinc-200",
-    iconClassName: "text-primary",
-    checkMark: "#09090b",
-    cta: "bg-white text-zinc-950 hover:bg-zinc-200",
-  },
+type PricingPlansProps = {
+  ctas: Record<PlanId, PlanCta>;
+  /** When true, omits outer section padding (for embedding in admin layout). */
+  embedded?: boolean;
 };
 
-export function PricingPlans({ ctas }: { ctas: Record<PlanId, PlanCta> }) {
+export function PricingPlans({ ctas, embedded = false }: PricingPlansProps) {
   return (
     <section
       aria-labelledby="pricing-plans-heading"
-      className="px-4 pb-16 sm:px-6 sm:pb-20"
+      className={embedded ? undefined : "px-4 pb-16 sm:px-6 sm:pb-20"}
     >
-      <div className="mx-auto max-w-5xl">
+      <div className={embedded ? undefined : "mx-auto max-w-5xl"}>
         <h2 id="pricing-plans-heading" className="sr-only">
           Subscription plans
         </h2>
 
         <div className="grid gap-6 md:grid-cols-2">
           {PLANS.map((plan) => {
-            const headingId = `plan-${plan.id}`;
-            const theme = PLAN_THEMES[plan.id];
+            const theme = getPlanTheme(plan.id);
 
             return (
-              <section
+              <PlanPricingCard
                 key={plan.id}
-                aria-labelledby={headingId}
-                className={cn(
-                  "flex flex-col rounded-3xl p-8 sm:p-10",
-                  theme.card,
-                )}
-              >
-                <div className="flex flex-wrap items-center gap-2.5">
-                  <h3
-                    id={headingId}
+                plan={plan}
+                footer={
+                  <PricingPlanCta
+                    cta={ctas[plan.id]}
                     className={cn(
-                      "font-display text-3xl leading-[0.95] font-extrabold tracking-tighter text-balance sm:text-4xl",
-                      theme.title,
+                      "mt-8 inline-flex h-13 w-full items-center justify-center rounded-full px-8 font-mono text-sm font-medium tracking-wide uppercase transition-colors",
+                      theme.cta,
                     )}
-                  >
-                    {plan.name}
-                  </h3>
-                  {plan.badge ? (
-                    <span
-                      className={cn(
-                        "shrink-0 font-mono text-xs font-medium tracking-wide uppercase",
-                        theme.badge,
-                      )}
-                    >
-                      {plan.badge}
-                    </span>
-                  ) : null}
-                </div>
-                <p
-                  className={cn(
-                    "mt-2 text-sm leading-tight",
-                    theme.tagline,
-                  )}
-                >
-                  {plan.tagline}
-                </p>
-
-                <p className="mt-6 flex items-baseline gap-1 tabular-nums">
-                  <span
-                    className={cn(
-                      "font-display text-5xl font-extrabold tracking-tighter",
-                      theme.price,
-                    )}
-                  >
-                    {formatPlanPrice(plan.priceMonthlyCents)}
-                  </span>
-                  <span className={cn("text-sm", theme.priceSuffix)}>/mo</span>
-                </p>
-
-                <ul
-                  className={cn("mt-6 space-y-3", theme.featureText)}
-                  style={{ ["--check-mark" as string]: theme.checkMark }}
-                >
-                  {plan.features.map((feature) => (
-                    <li
-                      key={feature}
-                      className="flex items-center gap-3 text-sm leading-tight"
-                    >
-                      <ChecklistIcon
-                        className={cn(
-                          "h-5 w-5 shrink-0",
-                          theme.iconClassName,
-                        )}
-                      />
-                      <span>{feature}</span>
-                    </li>
-                  ))}
-                </ul>
-
-                <PricingPlanCta
-                  cta={ctas[plan.id]}
-                  className={cn(
-                    "mt-8 inline-flex h-13 w-full items-center justify-center rounded-full px-8 font-mono text-sm font-medium tracking-wide uppercase transition-colors",
-                    theme.cta,
-                  )}
-                />
-              </section>
+                  />
+                }
+              />
             );
           })}
         </div>
@@ -166,7 +65,7 @@ export function PricingPlans({ ctas }: { ctas: Record<PlanId, PlanCta> }) {
                 key={feature}
                 className="flex items-center gap-3 text-sm leading-tight text-zinc-700"
               >
-                <ChecklistIcon className=" h-5 w-5 shrink-0 text-zinc-900" />
+                <ChecklistIcon className="h-5 w-5 shrink-0 text-zinc-900" />
                 <span>{feature}</span>
               </li>
             ))}

@@ -1,17 +1,12 @@
 import { redirect } from "next/navigation";
 
 import { auth } from "@/auth";
-import { signinPath } from "@/lib/auth/dashboardPath";
-import { getBrandBilling } from "@/lib/billing/getBrandBilling";
-import {
-  PLANS,
-  formatPlanPrice,
-  getPlanById,
-} from "@/lib/marketing/plans";
 import { AutoCheckout } from "@/components/billing/AutoCheckout";
 import { BillingPlanCard } from "@/components/billing/BillingPlanCard";
 import { BillingUsage } from "@/components/billing/BillingUsage";
-import { CheckoutButton } from "@/components/billing/CheckoutButton";
+import { PricingPlans } from "@/components/marketing/PricingPlans";
+import { signinPath } from "@/lib/auth/dashboardPath";
+import { getBrandBilling } from "@/lib/billing/getBrandBilling";
 
 export default async function BillingSettingsPage({
   searchParams,
@@ -28,7 +23,7 @@ export default async function BillingSettingsPage({
     !subscription && (start === "pro" || start === "team") ? start : null;
 
   return (
-    <div className="mx-auto max-w-2xl">
+    <div className="max-w-5xl">
       <div className="mb-6">
         <h1 className="text-xl font-semibold tracking-tight text-foreground">
           Billing
@@ -57,8 +52,7 @@ export default async function BillingSettingsPage({
       {subscription && planId ? (
         <div className="space-y-6">
           <BillingPlanCard
-            planName={getPlanById(planId).name}
-            priceLabel={`${formatPlanPrice(getPlanById(planId).priceMonthlyCents)}/mo`}
+            planId={planId}
             status={subscription.status}
             trialEndsAt={subscription.trialEndsAt?.toISOString() ?? null}
             currentPeriodEnd={subscription.currentPeriodEnd.toISOString()}
@@ -72,37 +66,21 @@ export default async function BillingSettingsPage({
           />
         </div>
       ) : (
-        <div className="grid gap-4 sm:grid-cols-2">
-          {PLANS.map((plan) => (
-            <div
-              key={plan.id}
-              className="flex flex-col rounded-2xl bg-surface p-6 ring-1 ring-border"
-            >
-              <h2 className="text-lg font-semibold tracking-tight text-foreground">
-                {plan.name}
-              </h2>
-              <p className="mt-1 text-sm text-muted-foreground">
-                {plan.tagline}
-              </p>
-              <p className="mt-4 text-2xl font-semibold tracking-tight text-foreground">
-                {formatPlanPrice(plan.priceMonthlyCents)}
-                <span className="text-base font-normal text-muted-foreground">
-                  /mo
-                </span>
-              </p>
-              <ul className="mt-4 flex-1 space-y-2 text-sm text-muted-foreground">
-                {plan.features.slice(0, 4).map((feature) => (
-                  <li key={feature}>{feature}</li>
-                ))}
-              </ul>
-              <div className="mt-6">
-                <CheckoutButton planId={plan.id}>
-                  Start 14-day trial
-                </CheckoutButton>
-              </div>
-            </div>
-          ))}
-        </div>
+        <PricingPlans
+          embedded
+          ctas={{
+            pro: {
+              kind: "checkout",
+              planId: "pro",
+              label: "Start 14-day trial",
+            },
+            team: {
+              kind: "checkout",
+              planId: "team",
+              label: "Start 14-day trial",
+            },
+          }}
+        />
       )}
     </div>
   );

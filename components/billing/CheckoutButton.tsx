@@ -3,6 +3,7 @@
 import { useState } from "react";
 
 import { Button } from "@/components/ui/Button";
+import { cn } from "@/lib/cn";
 import type { PlanId } from "@/lib/marketing/plans";
 
 type CheckoutButtonProps = {
@@ -48,13 +49,13 @@ export function CheckoutButton({
   }
 
   return (
-    <div className={className}>
+    <div>
       <Button
         variant={variant}
         size={size}
         onClick={startCheckout}
         disabled={pending}
-        className={fullWidth ? "w-full" : undefined}
+        className={cn(fullWidth && "w-full", className)}
       >
         {pending ? "Redirecting…" : children}
       </Button>

@@ -3,15 +3,18 @@
 import { useState } from "react";
 
 import { Button } from "@/components/ui/Button";
+import { cn } from "@/lib/cn";
 
 type ManageSubscriptionButtonProps = {
   children?: React.ReactNode;
   variant?: "primary" | "secondary" | "ghost" | "danger";
+  className?: string;
 };
 
 export function ManageSubscriptionButton({
   children = "Manage subscription",
   variant = "secondary",
+  className,
 }: ManageSubscriptionButtonProps) {
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -36,7 +39,12 @@ export function ManageSubscriptionButton({
 
   return (
     <div>
-      <Button variant={variant} onClick={openPortal} disabled={pending}>
+      <Button
+        variant={variant}
+        onClick={openPortal}
+        disabled={pending}
+        className={cn(className)}
+      >
         {pending ? "Opening…" : children}
       </Button>
       {error ? (

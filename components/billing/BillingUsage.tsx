@@ -14,7 +14,10 @@ export function BillingUsage({
   const unlimited = proposalsLimit === null;
   const pct = unlimited
     ? 0
-    : Math.min(100, Math.round((proposalsCreated / Math.max(1, proposalsLimit)) * 100));
+    : Math.min(
+        100,
+        Math.round((proposalsCreated / Math.max(1, proposalsLimit)) * 100),
+      );
   const nearLimit = !unlimited && pct >= 80;
   const resets = new Date(periodEnd).toLocaleDateString(undefined, {
     month: "short",
@@ -22,22 +25,24 @@ export function BillingUsage({
   });
 
   return (
-    <div className="rounded-2xl bg-surface p-6 ring-1 ring-border">
-      <div className="flex items-baseline justify-between">
-        <h2 className="text-sm font-medium text-foreground">
+    <div className="rounded-3xl bg-surface-muted p-7 sm:p-8">
+      <div className="flex items-baseline justify-between gap-4">
+        <p className="font-mono text-xs font-medium tracking-wide text-muted-foreground uppercase">
           Proposals this period
-        </h2>
-        <span className="text-sm text-muted-foreground">Resets {resets}</span>
+        </p>
+        <span className="font-mono text-xs font-medium tracking-wide text-muted-foreground uppercase">
+          Resets {resets}
+        </span>
       </div>
 
-      <p className="mt-3 text-2xl font-semibold tracking-tight text-foreground">
-        {proposalsCreated}
+      <p className="mt-4 flex items-baseline gap-2 tabular-nums">
+        <span className="font-display text-5xl font-extrabold tracking-tighter text-zinc-950">
+          {proposalsCreated}
+        </span>
         {unlimited ? (
-          <span className="ml-2 text-base font-normal text-muted-foreground">
-            / Fair use
-          </span>
+          <span className="text-sm text-muted-foreground">/ Fair use</span>
         ) : (
-          <span className="ml-2 text-base font-normal text-muted-foreground">
+          <span className="text-sm text-muted-foreground">
             / {proposalsLimit}
           </span>
         )}
@@ -45,7 +50,7 @@ export function BillingUsage({
 
       {!unlimited ? (
         <div
-          className="mt-4 h-2 w-full overflow-hidden rounded-full bg-surface-muted"
+          className="mt-4 h-2 w-full overflow-hidden rounded-full bg-zinc-200/60"
           role="progressbar"
           aria-valuenow={proposalsCreated}
           aria-valuemin={0}
