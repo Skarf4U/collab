@@ -4,11 +4,18 @@ import { auth } from "@/auth";
 import { dashboardPath } from "@/lib/auth/dashboardPath";
 import { BrandSignupForm } from "./BrandSignupForm";
 
-export default async function BrandSignupPage() {
+export default async function BrandSignupPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ plan?: string }>;
+}) {
   const session = await auth();
   if (session?.user?.userType === "BRAND") {
     redirect(dashboardPath("BRAND"));
   }
+
+  const { plan } = await searchParams;
+  const planParam = plan === "pro" || plan === "team" ? plan : undefined;
 
   return (
     <main className="w-full max-w-sm rounded-2xl border border-zinc-200 bg-zinc-100 p-8 shadow-xl shadow-zinc-950/10">
@@ -26,7 +33,7 @@ export default async function BrandSignupPage() {
           Set up campaigns, pricing rules, and your creator intake link.
         </p>
       </div>
-      <BrandSignupForm />
+      <BrandSignupForm plan={planParam} />
     </main>
   );
 }

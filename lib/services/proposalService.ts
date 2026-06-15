@@ -6,6 +6,8 @@ import { formatPayoutBreakdown } from "@/lib/pricing/formatPayoutBreakdown";
 import type { MatchTier, PayoutBreakdown, RequestedScope } from "@/lib/pricing/types";
 import { formatCents } from "@/lib/money";
 import { getEnrichmentProvider } from "@/lib/enrichment";
+import { assertCanCreateProposal } from "@/lib/billing/assertEntitlement";
+import { recordProposalCreated } from "@/lib/billing/usage";
 import {
   isPseudoHandle,
   normalizeHandle,
@@ -257,6 +259,7 @@ export async function estimateProposal(
 
 export type SubmitOutcome =
   | { ok: false; reason: "DRAFT_NOT_FOUND" | "DRAFT_EXPIRED" }
+  | { ok: false; reason: "PROPOSAL_LIMIT_REACHED" }
   | {
       ok: true;
       proposalId: string;
@@ -275,6 +278,14 @@ export async function submitProposal(
   if (!draft) return { ok: false, reason: "DRAFT_NOT_FOUND" };
   if (draft.expiresAt.getTime() <= Date.now()) {
     return { ok: false, reason: "DRAFT_EXPIRED" };
+  }
+
+  // Single billing choke point: enforce the brand's monthly proposal volume
+  // before persisting. brandId is resolved from the draft's campaign.
+  const brandId = draft.campaign.brandId;
+  const gate = await assertCanCreateProposal(brandId);
+  if (!gate.ok) {
+    return { ok: false, reason: "PROPOSAL_LIMIT_REACHED" };
   }
 
   // Recalculate server-side from the persisted (trusted) draft metrics.
@@ -310,6 +321,9 @@ export async function submitProposal(
       },
     },
   });
+
+  // Meter usage for the brand's current period (new Proposal rows only).
+  await recordProposalCreated(brandId);
 
   return {
     ok: true,

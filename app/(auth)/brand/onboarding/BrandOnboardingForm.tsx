@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/Button";
 
 const initialState: AuthFormState = {};
 
-export function BrandOnboardingForm() {
+export function BrandOnboardingForm({ plan }: { plan?: string }) {
   const [state, formAction, pending] = useActionState(
     completeBrandOnboarding,
     initialState,
@@ -15,6 +15,7 @@ export function BrandOnboardingForm() {
 
   return (
     <form action={formAction} className="space-y-4">
+      {plan ? <input type="hidden" name="plan" value={plan} /> : null}
       <div>
         <label
           htmlFor="companyName"

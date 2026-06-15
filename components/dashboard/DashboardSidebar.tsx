@@ -4,7 +4,15 @@ import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Inbox, Megaphone, Menu, Settings, X, type LucideIcon } from "lucide-react";
+import {
+  CreditCard,
+  Inbox,
+  Megaphone,
+  Menu,
+  Settings,
+  X,
+  type LucideIcon,
+} from "lucide-react";
 import { cn } from "@/lib/cn";
 import type { DashboardNavIcon, DashboardNavLink } from "./types";
 
@@ -12,6 +20,7 @@ const navIcons: Record<DashboardNavIcon, LucideIcon> = {
   inbox: Inbox,
   megaphone: Megaphone,
   settings: Settings,
+  creditCard: CreditCard,
 };
 
 type DashboardSidebarProps = {

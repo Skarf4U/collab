@@ -1,4 +1,8 @@
-export type DashboardNavIcon = "inbox" | "megaphone" | "settings";
+export type DashboardNavIcon =
+  | "inbox"
+  | "megaphone"
+  | "settings"
+  | "creditCard";
 
 export type DashboardNavLink = {
   href: string;

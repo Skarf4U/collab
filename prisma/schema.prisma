@@ -11,6 +11,21 @@ enum UserType {
   CREATOR
 }
 
+enum PlanId {
+  PRO
+  TEAM
+}
+
+enum SubscriptionStatus {
+  TRIALING
+  ACTIVE
+  PAST_DUE
+  CANCELED
+  INCOMPLETE
+  INCOMPLETE_EXPIRED
+  UNPAID
+}
+
 model User {
   id            String    @id @default(uuid())
   email         String    @unique
@@ -54,12 +69,59 @@ model Brand {
   companyName            String
   slug                   String                  @unique
   instagramBusinessId    String?                 @unique
+  stripeCustomerId       String?                 @unique
   users                  User[]
   campaigns              Campaign[]
   instagramConnection    InstagramConnection?
   instagramConversations InstagramConversation[]
+  subscription           BrandSubscription?
+  usagePeriods           BrandUsagePeriod[]
   createdAt              DateTime                @default(now())
   updatedAt              DateTime                @updatedAt
+}
+
+/// Webhook-synced cache of the brand's Stripe subscription. Stripe is the
+/// source of truth; rows here are upserted from subscription webhook events.
+model BrandSubscription {
+  id      String @id @default(uuid())
+  brandId String @unique
+  brand   Brand  @relation(fields: [brandId], references: [id], onDelete: Cascade)
+
+  planId PlanId
+  status SubscriptionStatus
+
+  stripeSubscriptionId String @unique
+  stripePriceId        String
+
+  trialEndsAt        DateTime?
+  currentPeriodStart DateTime
+  currentPeriodEnd   DateTime
+  cancelAtPeriodEnd  Boolean   @default(false)
+  canceledAt         DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+/// Rolling usage for proposal metering. Period is a calendar month in UTC.
+model BrandUsagePeriod {
+  id      String @id @default(uuid())
+  brandId String
+  brand   Brand  @relation(fields: [brandId], references: [id], onDelete: Cascade)
+
+  periodStart      DateTime // inclusive, UTC month start
+  periodEnd        DateTime // exclusive, next UTC month start
+  proposalsCreated Int      @default(0)
+
+  @@unique([brandId, periodStart])
+}
+
+/// Idempotency ledger for Stripe webhook delivery. A processed event id short
+/// circuits duplicate deliveries with a 200.
+model StripeWebhookEvent {
+  id          String   @id // Stripe event id (evt_...)
+  type        String
+  processedAt DateTime @default(now())
 }
 
 model Campaign {

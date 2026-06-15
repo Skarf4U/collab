@@ -23,7 +23,15 @@ import {
 
 export type AuthFormState = { error?: string; success?: string };
 
-export async function startGoogleAuth(intent: GoogleIntent): Promise<void> {
+/** Narrow a raw form/query value to a billable plan id, or null. */
+function parsePlanParam(value: FormDataEntryValue | null): "pro" | "team" | null {
+  return value === "pro" || value === "team" ? value : null;
+}
+
+export async function startGoogleAuth(
+  intent: GoogleIntent,
+  plan?: string,
+): Promise<void> {
   const cookieStore = await cookies();
   cookieStore.set(GOOGLE_INTENT_COOKIE, intent, {
     httpOnly: true,
@@ -33,9 +41,13 @@ export async function startGoogleAuth(intent: GoogleIntent): Promise<void> {
     maxAge: 60 * 10,
   });
 
+  const planId = parsePlanParam(plan ?? null);
+  const brandRedirect = planId
+    ? `/brand/onboarding?plan=${planId}`
+    : "/brand/onboarding";
+
   await signIn("google", {
-    redirectTo:
-      intent === "brand" ? "/brand/onboarding" : dashboardPath("CREATOR"),
+    redirectTo: intent === "brand" ? brandRedirect : dashboardPath("CREATOR"),
   });
 }
 
@@ -68,7 +80,12 @@ export async function completeBrandOnboarding(
 
   await unstable_update({ user: { brandId: result.brandId } });
 
-  redirect("/admin/campaigns?onboarding=1");
+  const planId = parsePlanParam(formData.get("plan"));
+  redirect(
+    planId
+      ? `/admin/settings/billing?start=${planId}`
+      : "/admin/campaigns?onboarding=1",
+  );
 }
 
 /** @deprecated Use AuthFormState */
@@ -122,11 +139,16 @@ export async function registerBrandAction(
     return { error: result.error };
   }
 
+  const planId = parsePlanParam(formData.get("plan"));
+  const redirectTo = planId
+    ? `/admin/settings/billing?start=${planId}`
+    : "/admin/campaigns?onboarding=1";
+
   try {
     await signIn("credentials", {
       email: parsed.data.email,
       password: parsed.data.password,
-      redirectTo: "/admin/campaigns?onboarding=1",
+      redirectTo,
     });
     return {};
   } catch (error) {

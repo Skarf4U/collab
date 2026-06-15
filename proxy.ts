@@ -28,7 +28,11 @@ export default auth((req) => {
     if (userType === "BRAND" && !session.user.brandId) {
       return NextResponse.redirect(new URL("/brand/onboarding", req.url));
     }
-    return NextResponse.next();
+    // Forward the pathname so the admin layout can exempt the billing page from
+    // the subscription gate without a redirect loop.
+    const headers = new Headers(req.headers);
+    headers.set("x-pathname", pathname);
+    return NextResponse.next({ request: { headers } });
   }
 
   if (isOnCreatorApp) {

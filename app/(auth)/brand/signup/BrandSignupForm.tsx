@@ -10,7 +10,7 @@ import { GoogleAuthButton } from "@/components/auth/GoogleAuthButton";
 
 const initialState: AuthFormState = {};
 
-export function BrandSignupForm() {
+export function BrandSignupForm({ plan }: { plan?: string }) {
   const [state, formAction, pending] = useActionState(
     registerBrandAction,
     initialState,
@@ -18,9 +18,10 @@ export function BrandSignupForm() {
 
   return (
     <>
-      <GoogleAuthButton intent="brand" />
+      <GoogleAuthButton intent="brand" plan={plan} />
       <AuthDivider label="or sign up with email" />
       <form action={formAction} className="space-y-4">
+        {plan ? <input type="hidden" name="plan" value={plan} /> : null}
         <div>
           <label
             htmlFor="name"

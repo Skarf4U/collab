@@ -62,6 +62,32 @@ npm run dev
 - Admin: http://localhost:3000/admin (signin `admin@example.com` / `password123`)
 - Creator intake: http://localhost:3000/apply/example-studio
 
+### 5. Stripe billing (optional in dev)
+
+Billing is enforced only when `BILLING_ENFORCEMENT="true"`. Leave it `false`
+locally unless you are testing the gates.
+
+```bash
+# 1. Create Pro/Team products + monthly prices in your Stripe account.
+#    Requires STRIPE_SECRET_KEY in .env.local. Prints the price IDs to paste back in.
+npm run stripe:seed
+
+# 2. Add the printed IDs to .env.local:
+#    STRIPE_PRICE_PRO_MONTHLY=price_...
+#    STRIPE_PRICE_TEAM_MONTHLY=price_...
+
+# 3. Forward webhooks to your local server and copy the printed signing secret
+#    (whsec_...) into STRIPE_WEBHOOK_SECRET.
+stripe listen --forward-to localhost:3000/api/webhooks/stripe
+```
+
+In the Stripe Dashboard, enable the Customer Portal and allow Pro <-> Team plan
+switching so the "Manage subscription" button can change plans. Stripe is the
+source of truth; the app's `BrandSubscription` rows are a webhook-synced cache.
+
+No Stripe account? `npx @stripe/cli sandbox create` issues test keys with no
+registration. See `.env.example` for every variable.
+
 ## Scripts
 
 | Script | Description |

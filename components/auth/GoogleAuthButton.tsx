@@ -46,8 +46,14 @@ function GoogleSubmit() {
   );
 }
 
-export function GoogleAuthButton({ intent }: { intent: GoogleIntent }) {
-  const action = startGoogleAuth.bind(null, intent);
+export function GoogleAuthButton({
+  intent,
+  plan,
+}: {
+  intent: GoogleIntent;
+  plan?: string;
+}) {
+  const action = startGoogleAuth.bind(null, intent, plan);
   return (
     <form action={action}>
       <GoogleSubmit />

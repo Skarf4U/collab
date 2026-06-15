@@ -1,13 +1,14 @@
-import Link from "next/link";
-
 import { ChecklistIcon } from "@/components/marketing/ChecklistIcon";
+import {
+  PricingPlanCta,
+  type PlanCta,
+} from "@/components/marketing/PricingPlanCta";
 import {
   PLANS,
   PRICING_FOOTNOTES,
   SHARED_FEATURES,
   formatPlanPrice,
   type PlanId,
-  type PricingCta,
 } from "@/lib/marketing/plans";
 import { cn } from "@/lib/cn";
 
@@ -53,7 +54,7 @@ const PLAN_THEMES: Record<
   },
 };
 
-export function PricingPlans({ cta }: { cta: PricingCta }) {
+export function PricingPlans({ ctas }: { ctas: Record<PlanId, PlanCta> }) {
   return (
     <section
       aria-labelledby="pricing-plans-heading"
@@ -127,11 +128,11 @@ export function PricingPlans({ cta }: { cta: PricingCta }) {
                   {plan.features.map((feature) => (
                     <li
                       key={feature}
-                      className="flex items-start gap-3 text-sm leading-tight"
+                      className="flex items-center gap-3 text-sm leading-tight"
                     >
                       <ChecklistIcon
                         className={cn(
-                          "mt-0.5 h-5 w-5 shrink-0",
+                          "h-5 w-5 shrink-0",
                           theme.iconClassName,
                         )}
                       />
@@ -140,15 +141,13 @@ export function PricingPlans({ cta }: { cta: PricingCta }) {
                   ))}
                 </ul>
 
-                <Link
-                  href={cta.href}
+                <PricingPlanCta
+                  cta={ctas[plan.id]}
                   className={cn(
                     "mt-8 inline-flex h-13 w-full items-center justify-center rounded-full px-8 font-mono text-sm font-medium tracking-wide uppercase transition-colors",
                     theme.cta,
                   )}
-                >
-                  {cta.label}
-                </Link>
+                />
               </section>
             );
           })}
@@ -165,9 +164,9 @@ export function PricingPlans({ cta }: { cta: PricingCta }) {
             {SHARED_FEATURES.map((feature) => (
               <li
                 key={feature}
-                className="flex items-start gap-3 text-sm leading-tight text-zinc-700"
+                className="flex items-center gap-3 text-sm leading-tight text-zinc-700"
               >
-                <ChecklistIcon className="mt-0.5 h-5 w-5 shrink-0 text-zinc-900" />
+                <ChecklistIcon className=" h-5 w-5 shrink-0 text-zinc-900" />
                 <span>{feature}</span>
               </li>
             ))}

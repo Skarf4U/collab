@@ -9,6 +9,7 @@ type DashboardShellProps = {
   links: DashboardNavLink[];
   user: DashboardUser;
   children: React.ReactNode;
+  pricingHref?: string;
 };
 
 export function DashboardShell({
@@ -17,6 +18,7 @@ export function DashboardShell({
   identityLabel,
   links,
   user,
+  pricingHref,
 }: DashboardShellProps) {
   return (
     <DashboardThemeProvider>
@@ -27,6 +29,7 @@ export function DashboardShell({
       />
       <DashboardAccountMenu
         user={user}
+        pricingHref={pricingHref}
         className="fixed top-3.5 right-4 z-40 md:top-6 md:right-8"
       />
       <div className="pt-14 md:pt-0 md:pl-[220px]">

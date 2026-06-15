@@ -52,10 +52,43 @@ export const PLANS: PlanDefinition[] = [
       "Assignment and shared notes",
       "Bulk actions and teammate notifications",
       "Everything in Pro",
-      "Priority support",
     ],
   },
 ];
+
+/**
+ * Enforcement-facing entitlements derived from a plan. This is the single
+ * source of truth for limits consumed by services and route handlers — do not
+ * duplicate these magic numbers elsewhere.
+ */
+export type PlanEntitlements = {
+  seats: number;
+  activeCampaigns: number;
+  /** null = fair-use / no hard cap in v1 (Team). */
+  proposalsPerMonth: number | null;
+  teamCollaboration: boolean;
+  bulkActions: boolean;
+};
+
+export function getPlanById(planId: PlanId): PlanDefinition {
+  const plan = PLANS.find((p) => p.id === planId);
+  if (!plan) throw new Error(`Unknown plan id: ${planId}`);
+  return plan;
+}
+
+export function getPlanEntitlements(planId: PlanId): PlanEntitlements {
+  const plan = getPlanById(planId);
+  return {
+    seats: plan.seats,
+    activeCampaigns: plan.activeCampaigns,
+    proposalsPerMonth:
+      plan.proposalsPerMonth === "fair_use_unlimited"
+        ? null
+        : plan.proposalsPerMonth,
+    teamCollaboration: planId === "team",
+    bulkActions: planId === "team",
+  };
+}
 
 export const SHARED_FEATURES = [
   "Deterministic payout estimates from your pricing rules",

@@ -65,9 +65,15 @@ function getAvatarSrc(user: DashboardUser): string | undefined {
 type DashboardAccountMenuProps = {
   user: DashboardUser;
   className?: string;
+  /** Where the "Pricing" item navigates. Brands point this at billing. */
+  pricingHref?: string;
 };
 
-export function DashboardAccountMenu({ user, className }: DashboardAccountMenuProps) {
+export function DashboardAccountMenu({
+  user,
+  className,
+  pricingHref = "/pricing",
+}: DashboardAccountMenuProps) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
   const { theme, setTheme } = useDashboardTheme();
@@ -86,7 +92,7 @@ export function DashboardAccountMenu({ user, className }: DashboardAccountMenuPr
         window.location.href = FEEDBACK_MAILTO;
         break;
       case "pricing":
-        router.push("/pricing");
+        router.push(pricingHref);
         break;
       case "sign-out":
         startTransition(() => {

@@ -26,6 +26,14 @@ export async function POST(request: Request) {
 
   const result = await submitProposal(parsed.data.draftId, parsed.data.scope);
   if (!result.ok) {
+    if (result.reason === "PROPOSAL_LIMIT_REACHED") {
+      // Generic, creator-safe copy — never expose the brand's billing state.
+      return jsonError(
+        "This brand is not accepting new proposals right now.",
+        403,
+        { code: "PROPOSAL_LIMIT_REACHED" },
+      );
+    }
     const status = result.reason === "DRAFT_NOT_FOUND" ? 404 : 410;
     const message =
       result.reason === "DRAFT_NOT_FOUND"

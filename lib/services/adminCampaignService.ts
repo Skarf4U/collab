@@ -1,10 +1,19 @@
 import type { Campaign } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { decToNum } from "./campaignService";
+import { assertCanActivateCampaign } from "@/lib/billing/assertEntitlement";
 import type {
   CreateCampaignInput,
   UpdateCampaignInput,
 } from "@/lib/validation/campaignSchemas";
+
+export type ActiveCampaignLimitError = {
+  error: "ACTIVE_CAMPAIGN_LIMIT";
+  limit: number;
+  active: number;
+};
+
+export type NoSubscriptionError = { error: "NO_SUBSCRIPTION" };
 
 /** JSON-safe campaign with Decimals converted to numbers. */
 export function serializeCampaign(campaign: Campaign) {
@@ -47,8 +56,26 @@ export async function createCampaign(
 
   const shouldActivate = input.isActive === true;
 
+  // Plans with multiple active slots (Team) block at the cap; single-slot plans
+  // (Pro) replace the active campaign (deactivate-others) and never block.
+  let replaceActive = false;
+  if (shouldActivate) {
+    const gate = await assertCanActivateCampaign(brandId);
+    if (!gate.ok) {
+      if (gate.reason === "NO_SUBSCRIPTION") {
+        return { error: "NO_SUBSCRIPTION" } as const;
+      }
+      return {
+        error: "ACTIVE_CAMPAIGN_LIMIT",
+        limit: gate.limit,
+        active: gate.active,
+      } as const;
+    }
+    replaceActive = gate.limit <= 1;
+  }
+
   const campaign = await prisma.$transaction(async (tx) => {
-    if (shouldActivate) {
+    if (shouldActivate && replaceActive) {
       await tx.campaign.updateMany({
         where: { brandId, isActive: true },
         data: { isActive: false },
@@ -99,8 +126,26 @@ export async function updateCampaign(
 
   const shouldActivate = input.isActive === true;
 
+  let replaceActive = false;
+  if (shouldActivate) {
+    const gate = await assertCanActivateCampaign(brandId, {
+      excludeCampaignId: campaignId,
+    });
+    if (!gate.ok) {
+      if (gate.reason === "NO_SUBSCRIPTION") {
+        return { error: "NO_SUBSCRIPTION" } as const;
+      }
+      return {
+        error: "ACTIVE_CAMPAIGN_LIMIT",
+        limit: gate.limit,
+        active: gate.active,
+      } as const;
+    }
+    replaceActive = gate.limit <= 1;
+  }
+
   const campaign = await prisma.$transaction(async (tx) => {
-    if (shouldActivate) {
+    if (shouldActivate && replaceActive) {
       await tx.campaign.updateMany({
         where: { brandId, isActive: true, id: { not: campaignId } },
         data: { isActive: false },
@@ -132,11 +177,28 @@ export async function activateCampaign(brandId: string, campaignId: string) {
   });
   if (!existing) return { error: "NOT_FOUND" } as const;
 
+  const gate = await assertCanActivateCampaign(brandId, {
+    excludeCampaignId: campaignId,
+  });
+  if (!gate.ok) {
+    if (gate.reason === "NO_SUBSCRIPTION") {
+      return { error: "NO_SUBSCRIPTION" } as const;
+    }
+    return {
+      error: "ACTIVE_CAMPAIGN_LIMIT",
+      limit: gate.limit,
+      active: gate.active,
+    } as const;
+  }
+  const replaceActive = gate.limit <= 1;
+
   const campaign = await prisma.$transaction(async (tx) => {
-    await tx.campaign.updateMany({
-      where: { brandId, isActive: true, id: { not: campaignId } },
-      data: { isActive: false },
-    });
+    if (replaceActive) {
+      await tx.campaign.updateMany({
+        where: { brandId, isActive: true, id: { not: campaignId } },
+        data: { isActive: false },
+      });
+    }
     return tx.campaign.update({
       where: { id: campaignId },
       data: { isActive: true },

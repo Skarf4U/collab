@@ -785,6 +785,23 @@ async function runSubmit(
 
   const result = await submitProposal(conversation.draftId, scope);
   if (!result.ok) {
+    if (result.reason === "PROPOSAL_LIMIT_REACHED") {
+      // Brand is over its plan limit. Use generic, creator-safe copy and end
+      // the flow gracefully — never expose the brand's billing state.
+      const brand = await prisma.brand.findUnique({ where: { id: brandId } });
+      await send(
+        brandId,
+        instagramScopedUserId,
+        buildMessage("no_active_campaign", {
+          brandName: brand?.companyName ?? "the brand",
+        }),
+      );
+      await prisma.instagramConversation.update({
+        where: { id: conversation.id },
+        data: { state: "COMPLETED", lastOutboundAt: now },
+      });
+      return;
+    }
     await send(brandId, instagramScopedUserId, buildMessage("session_expired"));
     return;
   }
