@@ -15,5 +15,4 @@ export type DashboardUser = {
   email?: string | null;
   image?: string | null;
   avatarUrl?: string | null;
-  profileHref: string;
 };

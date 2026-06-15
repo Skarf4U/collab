@@ -24,7 +24,6 @@ export async function CreatorNav({ children }: { children: React.ReactNode }) {
         email: session?.user?.email,
         image: session?.user?.image,
         avatarUrl: profile?.instagramAvatarUrl,
-        profileHref: "/creator/profile",
       }}
     >
       {children}

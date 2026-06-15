@@ -36,9 +36,14 @@ export const authConfig = {
         token.brandId = user.brandId;
         token.creatorProfileId = user.creatorProfileId;
       }
-      // Refresh brandId after brand onboarding (via `unstable_update`).
-      if (trigger === "update" && session?.user?.brandId) {
-        token.brandId = session.user.brandId as string;
+      // Refresh session fields after onboarding or settings updates.
+      if (trigger === "update" && session?.user) {
+        if (session.user.brandId) {
+          token.brandId = session.user.brandId as string;
+        }
+        if (session.user.name) {
+          token.name = session.user.name as string;
+        }
       }
       return token;
     },

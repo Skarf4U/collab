@@ -17,7 +17,6 @@ import {
   Monitor,
   Moon,
   Sun,
-  User,
 } from "lucide-react";
 import { signOutAction } from "@/app/actions/auth";
 import { cn } from "@/lib/cn";
@@ -85,9 +84,6 @@ export function DashboardAccountMenu({
 
   function handleMenuAction(key: string | number) {
     switch (key) {
-      case "profile":
-        router.push(user.profileHref);
-        break;
       case "feedback":
         window.location.href = FEEDBACK_MAILTO;
         break;
@@ -135,14 +131,6 @@ export function DashboardAccountMenu({
             onAction={handleMenuAction}
           >
             <Dropdown.Section>
-              <Dropdown.Item
-                id="profile"
-                textValue="Profile"
-                className={menuItemClass}
-              >
-                <User className={menuIconClass} aria-hidden />
-                <Label className="text-zinc-50">Profile</Label>
-              </Dropdown.Item>
               <Dropdown.Item
                 id="feedback"
                 textValue="Provide feedback"

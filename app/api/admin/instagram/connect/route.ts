@@ -20,7 +20,7 @@ export async function GET(request: Request) {
   // Meta appends `#_` to the callback URL; strip if it leaked into the code param.
   const code = url.searchParams.get("code")?.replace(/#_$/, "");
   const error = url.searchParams.get("error");
-  const settingsUrl = `${appBaseUrl()}/admin/settings/instagram`;
+  const settingsUrl = `${appBaseUrl()}/admin/settings`;
 
   if (error) {
     return Response.redirect(
