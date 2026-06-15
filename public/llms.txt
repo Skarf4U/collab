@@ -1,0 +1,90 @@
+# Collab
+
+> Collab is a lightweight micro-SaaS for Instagram brands (roughly 20k–250k followers) to automate creator collaboration intake, estimate payouts upfront, and triage proposals into actionable workflows. Creators apply via a branded web link or Instagram DMs; brands review vetted, pre-priced matches in a dashboard. Creators never pay — subscriptions are for brand teams only.
+
+## Key pages
+
+- [Home](https://collabwit.com/): Marketing site — value prop, how it works, separate entry paths for brands and creators
+- [Pricing](https://collabwit.com/pricing): Pro ($59/mo) and Team ($149/mo) plans, 14-day free trial, feature comparison, FAQ
+- [Privacy Policy](https://collabwit.com/privacy): Data collection, Instagram Graph API usage, contact: privacy@collabwit.com
+
+## For brands
+
+Collab replaces manual DMs, spreadsheets, and ad hoc negotiation with a configurable intake pipeline and pricing assistant. It is not a full influencer CRM.
+
+- [Brand sign up](https://collabwit.com/brand/signup): Create a brand account (company name, work email, password)
+- [Brand sign in](https://collabwit.com/brand/signin): Credentials-based auth for brand admins
+- [Admin dashboard — proposals](https://collabwit.com/admin/proposals): Review incoming creator proposals by match tier (Green / Yellow / Archived) and workflow status (New / Contacted / Approved / Rejected)
+- [Admin dashboard — campaigns](https://collabwit.com/admin/campaigns): Configure pricing rules, quality thresholds, and activate one campaign at a time
+- [Admin — Instagram settings](https://collabwit.com/admin/settings/instagram): Connect a professional Instagram account to route inbound DMs into the same pipeline as web intake
+
+### Brand workflow
+
+1. Set campaign pricing rules: minimum followers, minimum engagement rate, base rate per 10k followers, per-reel and per-story rates, ad-usage multipliers (30-day and 90-day).
+2. Share the branded intake link (`/apply/[brandSlug]`) or connect Instagram DMs.
+3. Review auto-triaged proposals with server-calculated payout estimates. Take actions: approve, reject, email creator, mark contacted, export CSV, reply via Instagram.
+
+### Match tiers
+
+- **Green**: Creator passed brand thresholds and engagement rate ≥ 3.5%
+- **Yellow**: Creator passed thresholds but engagement rate < 3.5%
+- **Archived**: Creator failed follower or engagement minimums
+
+Payouts are always recalculated server-side from brand-defined rules; client-side estimates are never trusted for persisted data.
+
+## For creators
+
+Creators can submit proposals without an account or create one to track status and brand replies.
+
+- [Creator sign up](https://collabwit.com/creator/signup): Create a creator account
+- [Creator sign in](https://collabwit.com/creator/signin): Instagram OAuth (preferred) or email magic link
+- [Creator requests](https://collabwit.com/creator/requests): View linked proposals and activity timeline
+- [Creator settings](https://collabwit.com/creator/settings): Manage account and Instagram connection
+- [Public intake](https://collabwit.com/apply/example-studio): Mobile-first flow — enter Instagram handle, build scope (reels, stories, ad usage), see payout estimate, submit proposal. URL pattern: `/apply/[brandSlug]` for each brand's active campaign.
+
+### Creator workflow
+
+1. Visit a brand's intake link or message the brand on Instagram.
+2. Enter handle and contact details; profile metrics are enriched (mock provider in MVP; swappable to Instagram Graph, Modash, HypeAuditor, etc.).
+3. Adjust deliverables with tactile controls and see an estimated payout before submitting.
+4. Account holders can track proposal status and brand replies in one place.
+
+## Pricing
+
+| Plan | Price | Seats | Active campaigns | Proposals/month |
+| --- | --- | --- | --- | --- |
+| Pro | $59/mo | 1 | 1 | 75 |
+| Team | $149/mo | 5 | 3 | 300+ (fair use) |
+
+All plans include: web intake, Instagram DM intake, auto-vetting, upfront payout estimates, CSV export. Team adds roles, assignment, shared notes, bulk actions, and priority support. 14-day free trial on all plans; cancel anytime.
+
+## Product boundaries
+
+Collab is an MVP-focused gatekeeper and pricing assistant. It does not provide:
+
+- Multi-admin teams with full RBAC (Team plan expands seats but MVP is lightweight)
+- Automated payout transfers or contract generation
+- Multi-brand agency workspaces
+- Automated counter-offer generation
+- Full email campaign automation (MVP uses mailto links and logged email intents)
+
+## Contact
+
+- General / feedback: hello@collabwit.com
+- Privacy: privacy@collabwit.com
+
+## Optional
+
+### Technical overview (for developers and coding agents)
+
+- **Stack**: Next.js 16 (App Router), TypeScript, Prisma 7, PostgreSQL (Neon), Auth.js v5 (JWT sessions, `BRAND` | `CREATOR` user types), Tailwind CSS v4, HeroUI v3, Zod validation, Vitest unit tests
+- **Architecture**: Thin route handlers in `app/api/` call service functions in `lib/services/`. Pricing (`lib/pricing/`) and evaluation are pure, unit-tested functions. Enrichment is behind a provider interface (`lib/enrichment/`). Money stored in integer cents.
+- **Intake API** (public): `POST /api/public/proposals/start`, `POST /api/public/proposals/estimate`, `POST /api/public/proposals/submit`, `GET /api/public/brands/[brandSlug]/active-campaign`
+- **Admin API** (authenticated): campaigns CRUD, proposal list/detail, approve/reject/email/export/mark-contacted, Instagram connect/disconnect/status
+- **Instagram**: Webhook at `/api/webhooks/instagram`; DM conversations parsed for scope (slot extraction + optional LLM parser); LLM never prices proposals
+- **Auth routes**: `/api/auth/[...nextauth]`, creator Instagram OAuth and magic-link verify
+- **Route protection**: `proxy.ts` (Next.js 16 proxy pattern)
+
+### Repository
+
+Source and developer setup: see README in the project root. Local dev: `npm run dev`; admin demo at `/admin`; sample intake at `/apply/example-studio`.
