@@ -26,10 +26,10 @@ export function Hero({
         <div className="absolute inset-x-0 bottom-0 h-32 bg-linear-to-t from-background via-background/85 to-transparent backdrop-blur-[1px]" />
       </div>
 
-      <div className="relative z-10 mx-auto max-w-6xl px-4 pt-32 pb-24 sm:px-6 sm:pt-40 sm:pb-28 lg:overflow-visible lg:pb-36">
+      <div className="relative z-10 mx-auto max-w-6xl px-4 pt-40 pb-24 sm:px-6 sm:pt-48 sm:pb-28 lg:overflow-visible lg:pb-36">
         <div className="text-center">
           <h1 className="mx-auto max-w-4xl font-display text-5xl leading-[0.92] font-extrabold tracking-tighter text-balance sm:text-8xl">
-            Your creator collabs just got smarter
+            Creator collabs just got smarter
           </h1>
 
           <p className="mx-auto mt-6 max-w-xs text-lg leading-tight text-zinc-800 sm:max-w-xl sm:text-xl">
