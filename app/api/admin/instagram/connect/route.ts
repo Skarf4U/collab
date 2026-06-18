@@ -1,4 +1,4 @@
-import { jsonError, requireAdmin } from "@/lib/api";
+import { jsonError, requireBrandMember } from "@/lib/api";
 import { appBaseUrl } from "@/lib/instagram/config";
 import { buildAuthorizeUrl } from "@/lib/instagram/graphClient";
 import { completeConnection } from "@/lib/services/instagramConnectionService";
@@ -13,7 +13,7 @@ import { completeConnection } from "@/lib/services/instagramConnectionService";
  *   than the state param. `state` is still passed for CSRF defense in depth.
  */
 export async function GET(request: Request) {
-  const admin = await requireAdmin();
+  const admin = await requireBrandMember("settings:manage");
   if (admin instanceof Response) return admin;
 
   const url = new URL(request.url);

@@ -26,20 +26,59 @@ enum SubscriptionStatus {
   UNPAID
 }
 
+enum BrandRole {
+  OWNER
+  MEMBER
+  VIEWER
+}
+
+enum BrandMemberStatus {
+  ACTIVE
+  REMOVED
+}
+
+enum BrandInvitationStatus {
+  PENDING
+  ACCEPTED
+  REVOKED
+  EXPIRED
+}
+
+enum BrandActivityEventType {
+  MEMBER_INVITED
+  INVITATION_REVOKED
+  MEMBER_JOINED
+  MEMBER_REMOVED
+  ROLE_CHANGED
+}
+
+enum NotificationType {
+  INVITE_SENT
+  PROPOSAL_ASSIGNED
+  PROPOSAL_NOTE_ADDED
+  BULK_ACTION_COMPLETED
+}
+
+enum NotificationStatus {
+  UNREAD
+  READ
+}
+
 model User {
-  id            String    @id @default(uuid())
-  email         String    @unique
-  name          String?
-  passwordHash  String?
-  userType      UserType  @default(BRAND)
-  brandId       String?
-  brand         Brand?    @relation(fields: [brandId], references: [id])
-  emailVerified DateTime?
-  creatorProfile CreatorProfile?
-  creatorProposals Proposal[] @relation("CreatorProposals")
+  id                 String              @id @default(uuid())
+  email              String              @unique
+  name               String?
+  passwordHash       String?
+  userType           UserType            @default(BRAND)
+  brandId            String?
+  brand              Brand?              @relation(fields: [brandId], references: [id])
+  emailVerified      DateTime?
+  creatorProfile     CreatorProfile?
+  creatorProposals   Proposal[]          @relation("CreatorProposals")
+  brandMemberships   BrandMember[]
   verificationTokens VerificationToken[]
-  createdAt     DateTime  @default(now())
-  updatedAt     DateTime  @updatedAt
+  createdAt          DateTime            @default(now())
+  updatedAt          DateTime            @updatedAt
 }
 
 model CreatorProfile {
@@ -76,8 +115,87 @@ model Brand {
   instagramConversations InstagramConversation[]
   subscription           BrandSubscription?
   usagePeriods           BrandUsagePeriod[]
+  members                BrandMember[]
+  invitations            BrandInvitation[]
+  activityEvents         BrandActivityEvent[]
+  notifications          BrandNotification[]
   createdAt              DateTime                @default(now())
   updatedAt              DateTime                @updatedAt
+}
+
+model BrandMember {
+  id      String @id @default(uuid())
+  brandId String
+  brand   Brand  @relation(fields: [brandId], references: [id], onDelete: Cascade)
+  userId  String
+  user    User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  role   BrandRole         @default(MEMBER)
+  status BrandMemberStatus @default(ACTIVE)
+
+  joinedAt    DateTime      @default(now())
+  removedAt   DateTime?
+  removedById String?
+  removedBy   BrandMember?  @relation("RemovedByMember", fields: [removedById], references: [id])
+  removed     BrandMember[] @relation("RemovedByMember")
+
+  invitationsSent     BrandInvitation[]    @relation("InvitedByMember")
+  invitationsAccepted BrandInvitation[]    @relation("AcceptedByMember")
+  assignedProposals   Proposal[]           @relation("ProposalAssignee")
+  assignmentsMade     Proposal[]           @relation("ProposalAssignedBy")
+  proposalNotes       ProposalNote[]
+  proposalEvents      ProposalEvent[]
+  activityEvents      BrandActivityEvent[]
+  notifications       BrandNotification[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([brandId, userId])
+  @@index([brandId, role, status])
+  @@index([userId, status])
+}
+
+model BrandInvitation {
+  id              String                @id @default(uuid())
+  brandId         String
+  brand           Brand                 @relation(fields: [brandId], references: [id], onDelete: Cascade)
+  email           String
+  normalizedEmail String
+  role            BrandRole             @default(MEMBER)
+  status          BrandInvitationStatus @default(PENDING)
+  tokenHash       String                @unique
+
+  invitedById String
+  invitedBy   BrandMember @relation("InvitedByMember", fields: [invitedById], references: [id])
+
+  acceptedById String?
+  acceptedBy   BrandMember? @relation("AcceptedByMember", fields: [acceptedById], references: [id])
+  acceptedAt   DateTime?
+  revokedAt    DateTime?
+  expiresAt    DateTime
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([brandId, status])
+  @@index([normalizedEmail, status])
+}
+
+model BrandActivityEvent {
+  id      String @id @default(uuid())
+  brandId String
+  brand   Brand  @relation(fields: [brandId], references: [id], onDelete: Cascade)
+
+  actorMemberId String?
+  actorMember   BrandMember? @relation(fields: [actorMemberId], references: [id], onDelete: SetNull)
+
+  type      BrandActivityEventType
+  metadata  Json?
+  createdAt DateTime               @default(now())
+
+  @@index([brandId, createdAt])
+  @@index([actorMemberId, createdAt])
 }
 
 /// Webhook-synced cache of the brand's Stripe subscription. Stripe is the
@@ -200,7 +318,14 @@ model Proposal {
   rejectedAt  DateTime?
   adminNotes  String?
 
+  assignedToMemberId String?
+  assignedToMember   BrandMember? @relation("ProposalAssignee", fields: [assignedToMemberId], references: [id], onDelete: SetNull)
+  assignedByMemberId String?
+  assignedByMember   BrandMember? @relation("ProposalAssignedBy", fields: [assignedByMemberId], references: [id], onDelete: SetNull)
+  assignedAt         DateTime?
+
   events                ProposalEvent[]
+  notes                 ProposalNote[]
   instagramConversation InstagramConversation?
   creatorUserId         String?
   creatorUser           User?                  @relation("CreatorProposals", fields: [creatorUserId], references: [id])
@@ -208,13 +333,53 @@ model Proposal {
   updatedAt             DateTime               @updatedAt
 }
 
-model ProposalEvent {
-  id         String            @id @default(uuid())
+model ProposalNote {
+  id         String   @id @default(uuid())
   proposalId String
-  proposal   Proposal          @relation(fields: [proposalId], references: [id])
-  type       ProposalEventType
-  metadata   Json?
-  createdAt  DateTime          @default(now())
+  proposal   Proposal @relation(fields: [proposalId], references: [id], onDelete: Cascade)
+
+  authorId String
+  author   BrandMember @relation(fields: [authorId], references: [id])
+
+  body      String
+  deletedAt DateTime?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  @@index([proposalId, createdAt])
+  @@index([authorId, createdAt])
+}
+
+model ProposalEvent {
+  id            String            @id @default(uuid())
+  proposalId    String
+  proposal      Proposal          @relation(fields: [proposalId], references: [id])
+  actorMemberId String?
+  actorMember   BrandMember?      @relation(fields: [actorMemberId], references: [id], onDelete: SetNull)
+  type          ProposalEventType
+  metadata      Json?
+  createdAt     DateTime          @default(now())
+
+  @@index([proposalId, createdAt])
+  @@index([actorMemberId, createdAt])
+}
+
+model BrandNotification {
+  id      String @id @default(uuid())
+  brandId String
+  brand   Brand  @relation(fields: [brandId], references: [id], onDelete: Cascade)
+
+  recipientId String
+  recipient   BrandMember @relation(fields: [recipientId], references: [id], onDelete: Cascade)
+
+  type      NotificationType
+  status    NotificationStatus @default(UNREAD)
+  metadata  Json?
+  createdAt DateTime           @default(now())
+  readAt    DateTime?
+
+  @@index([recipientId, status, createdAt])
+  @@index([brandId, createdAt])
 }
 
 enum MatchTier {
@@ -238,6 +403,16 @@ enum ProposalEventType {
   STATUS_CHANGED
   EMAIL_OPENED
   EXPORTED
+  ASSIGNED
+  UNASSIGNED
+  NOTE_ADDED
+  NOTE_DELETED
+  BULK_APPROVED
+  BULK_REJECTED
+  BULK_EXPORTED
+  MEMBER_INVITED
+  MEMBER_REMOVED
+  ROLE_CHANGED
   DM_SENT
   DM_RECEIVED
   INSTAGRAM_REPLY
@@ -268,9 +443,9 @@ model InstagramConnection {
 
 /// DM conversation state, one row per (brand, IG sender, campaign).
 model InstagramConversation {
-  id                    String @id @default(uuid())
+  id                    String   @id @default(uuid())
   brandId               String
-  brand                 Brand  @relation(fields: [brandId], references: [id])
+  brand                 Brand    @relation(fields: [brandId], references: [id])
   campaignId            String
   campaign              Campaign @relation(fields: [campaignId], references: [id])
   instagramScopedUserId String

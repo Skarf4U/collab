@@ -85,10 +85,36 @@ export const instagramReplySchema = z.object({
     .max(1000, "Message is too long."),
 });
 
+export const assignmentSchema = z.object({
+  assignedToMemberId: z.string().uuid().nullable(),
+});
+
+export const proposalNoteSchema = z.object({
+  body: z.string().trim().min(1, "Note is required.").max(2000),
+});
+
+export const bulkProposalActionSchema = z.object({
+  action: z.enum(["approve", "reject"]),
+  proposalIds: z
+    .array(z.string().uuid())
+    .min(1, "Select at least one proposal.")
+    .max(100, "Bulk actions are limited to 100 proposals at a time."),
+});
+
+export const bulkProposalExportSchema = z.object({
+  proposalIds: z
+    .array(z.string().uuid())
+    .min(1, "Select at least one proposal.")
+    .max(100, "Bulk export is limited to 100 proposals at a time."),
+});
+
 export const proposalFiltersSchema = z.object({
   matchTier: matchTierSchema.optional(),
   workflowStatus: workflowStatusSchema.optional(),
   campaignId: z.string().uuid().optional(),
+  assignedTo: z
+    .union([z.literal("me"), z.literal("unassigned"), z.string().uuid()])
+    .optional(),
   q: z.string().trim().max(120).optional(),
   from: z.string().datetime().optional(),
   to: z.string().datetime().optional(),
@@ -101,3 +127,7 @@ export type SubmitProposalInput = z.infer<typeof submitProposalSchema>;
 export type UpdateProposalInput = z.infer<typeof updateProposalSchema>;
 export type ProposalFilters = z.infer<typeof proposalFiltersSchema>;
 export type InstagramReplyInput = z.infer<typeof instagramReplySchema>;
+export type AssignmentInput = z.infer<typeof assignmentSchema>;
+export type ProposalNoteInput = z.infer<typeof proposalNoteSchema>;
+export type BulkProposalActionInput = z.infer<typeof bulkProposalActionSchema>;
+export type BulkProposalExportInput = z.infer<typeof bulkProposalExportSchema>;

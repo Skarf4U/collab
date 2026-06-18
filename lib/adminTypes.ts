@@ -6,7 +6,28 @@ export type ProposalEventView = {
   id: string;
   type: string;
   metadata: unknown;
+  actorMember: TeamMemberSummary | null;
   createdAt: string;
+};
+
+export type BrandRole = "OWNER" | "MEMBER" | "VIEWER";
+export type BrandMemberStatus = "ACTIVE" | "REMOVED";
+
+export type TeamMemberSummary = {
+  id: string;
+  name: string | null;
+  email: string;
+  role: BrandRole;
+  status: BrandMemberStatus;
+};
+
+export type ProposalNoteView = {
+  id: string;
+  body: string;
+  author: TeamMemberSummary;
+  deletedAt: string | null;
+  createdAt: string;
+  updatedAt: string;
 };
 
 export type AdminProposal = {
@@ -29,6 +50,9 @@ export type AdminProposal = {
   approvedAt: string | null;
   rejectedAt: string | null;
   adminNotes: string | null;
+  assignedToMember: TeamMemberSummary | null;
+  assignedAt: string | null;
+  notes?: ProposalNoteView[];
   createdAt: string;
   updatedAt: string;
   events?: ProposalEventView[];

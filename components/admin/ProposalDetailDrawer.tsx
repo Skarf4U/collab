@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { SourceBadge, StatusBadge, TierBadge } from "@/components/ui/StatusBadge";
 import { ProposalActionMenu } from "./ProposalActionMenu";
@@ -10,7 +10,12 @@ import {
   formatEngagementRate,
 } from "@/lib/money";
 import { isPseudoHandle } from "@/lib/instagram/identity";
-import type { AdminProposal } from "@/lib/adminTypes";
+import type {
+  AdminProposal,
+  BrandRole,
+  TeamMemberSummary,
+} from "@/lib/adminTypes";
+import type { PlanEntitlements } from "@/lib/marketing/plans";
 
 function usageLabel(days: number): string {
   if (days === 30) return "30 days paid ads";
@@ -27,13 +32,23 @@ function formatDate(iso: string): string {
 
 export function ProposalDetailDrawer({
   proposal,
+  currentMember,
+  entitlements,
+  teamMembers,
   onClose,
   onUpdated,
 }: {
   proposal: AdminProposal | null;
+  currentMember: { id: string; role: BrandRole };
+  entitlements: PlanEntitlements | null;
+  teamMembers: TeamMemberSummary[];
   onClose: () => void;
   onUpdated: (proposal: AdminProposal) => void;
 }) {
+  const [noteBody, setNoteBody] = useState("");
+  const [busy, setBusy] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose();
@@ -41,6 +56,69 @@ export function ProposalDetailDrawer({
     if (proposal) window.addEventListener("keydown", handler);
     return () => window.removeEventListener("keydown", handler);
   }, [proposal, onClose]);
+
+  const teamEnabled = Boolean(entitlements?.teamCollaboration);
+  const canEdit =
+    currentMember.role === "OWNER" || currentMember.role === "MEMBER";
+
+  async function assign(assignedToMemberId: string | null) {
+    if (!proposal) return;
+    setBusy("assignment");
+    setError(null);
+    const res = await fetch(`/api/admin/proposals/${proposal.id}/assignment`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ assignedToMemberId }),
+    });
+    const data = await res.json();
+    setBusy(null);
+    if (!res.ok) {
+      setError(data.error ?? "Assignment failed.");
+      return;
+    }
+    onUpdated(data.proposal);
+  }
+
+  async function addNote() {
+    if (!proposal || noteBody.trim().length === 0) return;
+    setBusy("note");
+    setError(null);
+    const res = await fetch(`/api/admin/proposals/${proposal.id}/notes`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ body: noteBody.trim() }),
+    });
+    const data = await res.json();
+    setBusy(null);
+    if (!res.ok) {
+      setError(data.error ?? "Note failed.");
+      return;
+    }
+    setNoteBody("");
+    onUpdated(data.proposal);
+  }
+
+  async function deleteNote(noteId: string) {
+    if (!proposal) return;
+    setBusy(noteId);
+    setError(null);
+    const res = await fetch(
+      `/api/admin/proposals/${proposal.id}/notes/${noteId}`,
+      {
+        method: "DELETE",
+      },
+    );
+    const data = await res.json();
+    setBusy(null);
+    if (!res.ok) {
+      setError(data.error ?? "Delete failed.");
+      return;
+    }
+    onUpdated({
+      ...proposal,
+      notes: proposal.notes?.filter((note) => note.id !== noteId),
+    });
+  }
 
   return (
     <AnimatePresence>
@@ -139,11 +217,135 @@ export function ProposalDetailDrawer({
                 ) : null}
               </dl>
 
+              <div className="rounded-xl border border-border bg-background p-3">
+                <div className="flex items-center justify-between gap-3">
+                  <h3 className="text-sm font-semibold text-foreground">
+                    Assignment
+                  </h3>
+                  {!teamEnabled ? (
+                    <span className="text-xs text-muted-foreground">
+                      Team only
+                    </span>
+                  ) : null}
+                </div>
+                {teamEnabled ? (
+                  <select
+                    value={proposal.assignedToMember?.id ?? ""}
+                    disabled={!canEdit || busy === "assignment"}
+                    onChange={(event) => assign(event.target.value || null)}
+                    className="mt-2 w-full rounded-md border border-border bg-surface px-2.5 py-2 text-sm text-foreground"
+                  >
+                    <option value="">Unassigned</option>
+                    {teamMembers
+                      .filter((member) => member.status === "ACTIVE")
+                      .map((member) => (
+                        <option key={member.id} value={member.id}>
+                          {member.name ?? member.email}
+                        </option>
+                      ))}
+                  </select>
+                ) : (
+                  <p className="mt-2 text-sm text-muted-foreground">
+                    Upgrade to Team to assign proposals to teammates.
+                  </p>
+                )}
+              </div>
+
               <div>
                 <h3 className="mb-2 text-sm font-semibold text-foreground">
                   Actions
                 </h3>
-                <ProposalActionMenu proposal={proposal} onUpdated={onUpdated} />
+                <ProposalActionMenu
+                  proposal={proposal}
+                  canEdit={canEdit}
+                  onUpdated={onUpdated}
+                />
+              </div>
+
+              <div>
+                <h3 className="mb-2 text-sm font-semibold text-foreground">
+                  Shared notes
+                </h3>
+                {teamEnabled ? (
+                  <div className="space-y-3">
+                    {proposal.notes && proposal.notes.length > 0 ? (
+                      <ul className="space-y-2">
+                        {proposal.notes.map((note) => {
+                          const canDelete =
+                            canEdit &&
+                            (currentMember.role === "OWNER" ||
+                              note.author.id === currentMember.id);
+                          return (
+                            <li
+                              key={note.id}
+                              className="rounded-lg border border-border bg-background p-3"
+                            >
+                              <div className="flex items-start justify-between gap-3">
+                                <div>
+                                  <p className="text-xs font-medium text-foreground">
+                                    {note.author.name ?? note.author.email}
+                                  </p>
+                                  <p className="text-[11px] text-muted-foreground">
+                                    {formatDate(note.createdAt)}
+                                  </p>
+                                </div>
+                                {canDelete ? (
+                                  <button
+                                    type="button"
+                                    disabled={busy === note.id}
+                                    onClick={() => deleteNote(note.id)}
+                                    className="text-xs text-muted-foreground hover:text-danger"
+                                  >
+                                    Delete
+                                  </button>
+                                ) : null}
+                              </div>
+                              <p className="mt-2 whitespace-pre-wrap text-sm text-foreground">
+                                {note.body}
+                              </p>
+                            </li>
+                          );
+                        })}
+                      </ul>
+                    ) : (
+                      <p className="text-sm text-muted-foreground">
+                        No shared notes yet.
+                      </p>
+                    )}
+
+                    {canEdit ? (
+                      <div className="space-y-2">
+                        <textarea
+                          value={noteBody}
+                          onChange={(event) => setNoteBody(event.target.value)}
+                          rows={3}
+                          maxLength={2000}
+                          placeholder="Add a note for your team…"
+                          className="w-full resize-none rounded-md border border-border bg-surface px-2.5 py-2 text-sm text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                        />
+                        <button
+                          type="button"
+                          disabled={
+                            busy === "note" || noteBody.trim().length === 0
+                          }
+                          onClick={addNote}
+                          className="inline-flex h-9 items-center rounded-lg bg-primary px-3 text-sm font-medium text-primary-foreground disabled:opacity-50"
+                        >
+                          {busy === "note" ? "Adding…" : "Add note"}
+                        </button>
+                      </div>
+                    ) : null}
+                  </div>
+                ) : (
+                  <p className="text-sm text-muted-foreground">
+                    Upgrade to Team to keep shared notes on proposals.
+                  </p>
+                )}
+                {error ? (
+                  <p className="mt-2 text-xs text-danger" role="alert">
+                    {error}
+                  </p>
+                ) : null}
               </div>
 
               {proposal.events && proposal.events.length > 0 ? (
@@ -159,6 +361,12 @@ export function ProposalDetailDrawer({
                       >
                         <span className="font-medium text-foreground">
                           {event.type.replace(/_/g, " ").toLowerCase()}
+                          {event.actorMember
+                            ? ` by ${
+                                event.actorMember.name ??
+                                event.actorMember.email
+                              }`
+                            : ""}
                         </span>
                         <span className="text-muted-foreground">
                           {formatDate(event.createdAt)}

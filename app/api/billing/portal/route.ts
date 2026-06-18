@@ -1,11 +1,11 @@
-import { jsonError, jsonOk, requireAdmin } from "@/lib/api";
+import { jsonError, jsonOk, requireBrandMember } from "@/lib/api";
 import { appBaseUrl, getStripe } from "@/lib/billing/stripe";
 import { prisma } from "@/lib/prisma";
 
 export const runtime = "nodejs";
 
 export async function POST() {
-  const ctx = await requireAdmin();
+  const ctx = await requireBrandMember("billing:manage");
   if (ctx instanceof Response) return ctx;
 
   const brand = await prisma.brand.findUnique({

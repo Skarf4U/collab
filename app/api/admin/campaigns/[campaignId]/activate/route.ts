@@ -1,11 +1,11 @@
-import { jsonError, jsonOk, requireAdmin } from "@/lib/api";
+import { jsonError, jsonOk, requireBrandMember } from "@/lib/api";
 import { activateCampaign } from "@/lib/services/adminCampaignService";
 
 export async function POST(
   _request: Request,
   ctx: RouteContext<"/api/admin/campaigns/[campaignId]/activate">,
 ) {
-  const admin = await requireAdmin();
+  const admin = await requireBrandMember("campaign:manage");
   if (admin instanceof Response) return admin;
 
   const { campaignId } = await ctx.params;

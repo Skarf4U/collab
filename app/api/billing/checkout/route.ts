@@ -1,4 +1,9 @@
-import { jsonError, jsonOk, requireAdmin, zodErrorResponse } from "@/lib/api";
+import {
+  jsonError,
+  jsonOk,
+  requireBrandMember,
+  zodErrorResponse,
+} from "@/lib/api";
 import { rateLimit } from "@/lib/rateLimit";
 import { checkoutSchema } from "@/lib/validation/billingSchemas";
 import { appBaseUrl, getStripe } from "@/lib/billing/stripe";
@@ -9,7 +14,7 @@ import { prisma } from "@/lib/prisma";
 export const runtime = "nodejs";
 
 export async function POST(request: Request) {
-  const ctx = await requireAdmin();
+  const ctx = await requireBrandMember("billing:manage");
   if (ctx instanceof Response) return ctx;
 
   const limit = rateLimit(`billing-checkout:${ctx.userId}`, {

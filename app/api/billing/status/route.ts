@@ -1,10 +1,10 @@
-import { jsonOk, requireAdmin } from "@/lib/api";
+import { jsonOk, requireBrandMember } from "@/lib/api";
 import { getBrandBilling } from "@/lib/billing/getBrandBilling";
 
 export const runtime = "nodejs";
 
 export async function GET() {
-  const ctx = await requireAdmin();
+  const ctx = await requireBrandMember("team:read");
   if (ctx instanceof Response) return ctx;
 
   const billing = await getBrandBilling(ctx.brandId);

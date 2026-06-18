@@ -13,10 +13,20 @@ import type { AdminProposal } from "@/lib/adminTypes";
 export function ProposalTable({
   proposals,
   loading,
+  teamEnabled,
+  bulkEnabled,
+  selectedIds,
+  onToggleSelected,
+  onToggleAllSelected,
   onSelect,
 }: {
   proposals: AdminProposal[];
   loading: boolean;
+  teamEnabled: boolean;
+  bulkEnabled: boolean;
+  selectedIds: Set<string>;
+  onToggleSelected: (proposalId: string) => void;
+  onToggleAllSelected: () => void;
   onSelect: (proposal: AdminProposal) => void;
 }) {
   if (loading) {
@@ -51,13 +61,26 @@ export function ProposalTable({
       <Table.ScrollContainer>
         <Table.Content
           aria-label="Proposals"
-          className="min-w-[640px]"
+          className="min-w-[760px]"
           onRowAction={(key) => {
             const proposal = proposals.find((p) => p.id === key);
             if (proposal) onSelect(proposal);
           }}
         >
           <Table.Header>
+            {bulkEnabled ? (
+              <Table.Column>
+                <input
+                  type="checkbox"
+                  aria-label="Select all proposals"
+                  checked={
+                    proposals.length > 0 && selectedIds.size === proposals.length
+                  }
+                  onChange={onToggleAllSelected}
+                  onClick={(event) => event.stopPropagation()}
+                />
+              </Table.Column>
+            ) : null}
             <Table.Column isRowHeader>Creator</Table.Column>
             <Table.Column className="text-end">Followers</Table.Column>
             <Table.Column className="hidden text-end sm:table-cell">
@@ -66,12 +89,28 @@ export function ProposalTable({
             <Table.Column className="hidden text-center md:table-cell">
               Deliverables
             </Table.Column>
+            {teamEnabled ? (
+              <Table.Column className="hidden lg:table-cell">
+                Assignee
+              </Table.Column>
+            ) : null}
             <Table.Column className="text-end">Payout</Table.Column>
             <Table.Column>Status</Table.Column>
           </Table.Header>
           <Table.Body>
             {proposals.map((proposal) => (
               <Table.Row key={proposal.id} id={proposal.id}>
+                {bulkEnabled ? (
+                  <Table.Cell>
+                    <input
+                      type="checkbox"
+                      aria-label={`Select proposal from ${proposal.creatorHandle}`}
+                      checked={selectedIds.has(proposal.id)}
+                      onChange={() => onToggleSelected(proposal.id)}
+                      onClick={(event) => event.stopPropagation()}
+                    />
+                  </Table.Cell>
+                ) : null}
                 <Table.Cell>
                   <div className="flex items-center gap-1.5 font-medium text-foreground">
                     @{proposal.creatorHandle}
@@ -103,6 +142,14 @@ export function ProposalTable({
                 <Table.Cell className="tabular-nums hidden text-center text-muted-foreground md:table-cell">
                   {proposal.reelsCount}R · {proposal.storiesCount}S
                 </Table.Cell>
+                {teamEnabled ? (
+                  <Table.Cell className="hidden text-sm text-muted-foreground lg:table-cell">
+                    {proposal.assignedToMember
+                      ? proposal.assignedToMember.name ??
+                        proposal.assignedToMember.email
+                      : "Unassigned"}
+                  </Table.Cell>
+                ) : null}
                 <Table.Cell className="tabular-nums text-end font-medium text-foreground">
                   {formatCents(proposal.calculatedPayoutCents)}
                 </Table.Cell>

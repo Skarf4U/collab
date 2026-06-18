@@ -1,4 +1,9 @@
-import { jsonError, jsonOk, requireAdmin, zodErrorResponse } from "@/lib/api";
+import {
+  jsonError,
+  jsonOk,
+  requireBrandMember,
+  zodErrorResponse,
+} from "@/lib/api";
 import { createCampaignSchema } from "@/lib/validation/campaignSchemas";
 import {
   createCampaign,
@@ -6,7 +11,7 @@ import {
 } from "@/lib/services/adminCampaignService";
 
 export async function GET() {
-  const ctx = await requireAdmin();
+  const ctx = await requireBrandMember("proposal:read");
   if (ctx instanceof Response) return ctx;
 
   const campaigns = await listCampaigns(ctx.brandId);
@@ -14,7 +19,7 @@ export async function GET() {
 }
 
 export async function POST(request: Request) {
-  const ctx = await requireAdmin();
+  const ctx = await requireBrandMember("campaign:manage");
   if (ctx instanceof Response) return ctx;
 
   let body: unknown;

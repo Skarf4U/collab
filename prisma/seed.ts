@@ -79,7 +79,7 @@ async function main() {
   });
 
   const passwordHash = await bcrypt.hash(ADMIN_PASSWORD, 10);
-  await prisma.user.upsert({
+  const admin = await prisma.user.upsert({
     where: { email: ADMIN_EMAIL },
     update: { passwordHash, brandId: brand.id, userType: "BRAND" },
     create: {
@@ -89,6 +89,21 @@ async function main() {
       brandId: brand.id,
       userType: "BRAND",
       emailVerified: new Date(),
+    },
+  });
+
+  await prisma.brandMember.upsert({
+    where: { brandId_userId: { brandId: brand.id, userId: admin.id } },
+    update: {
+      role: "OWNER",
+      status: "ACTIVE",
+      removedAt: null,
+      removedById: null,
+    },
+    create: {
+      brandId: brand.id,
+      userId: admin.id,
+      role: "OWNER",
     },
   });
 

@@ -7,6 +7,7 @@ import type { AdminProposal, WorkflowStatus } from "@/lib/adminTypes";
 
 type Props = {
   proposal: AdminProposal;
+  canEdit: boolean;
   onUpdated: (proposal: AdminProposal) => void;
 };
 
@@ -17,7 +18,7 @@ const statusOptions: WorkflowStatus[] = [
   "REJECTED",
 ];
 
-export function ProposalActionMenu({ proposal, onUpdated }: Props) {
+export function ProposalActionMenu({ proposal, canEdit, onUpdated }: Props) {
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [replyText, setReplyText] = useState("");
@@ -92,7 +93,7 @@ export function ProposalActionMenu({ proposal, onUpdated }: Props) {
         <Button
           size="sm"
           onClick={() => action("approve", "approve")}
-          disabled={busy !== null || proposal.workflowStatus === "APPROVED"}
+          disabled={!canEdit || busy !== null || proposal.workflowStatus === "APPROVED"}
         >
           {busy === "approve" ? "…" : "Approve"}
         </Button>
@@ -100,7 +101,7 @@ export function ProposalActionMenu({ proposal, onUpdated }: Props) {
           size="sm"
           variant="danger"
           onClick={() => action("reject", "reject")}
-          disabled={busy !== null || proposal.workflowStatus === "REJECTED"}
+          disabled={!canEdit || busy !== null || proposal.workflowStatus === "REJECTED"}
         >
           {busy === "reject" ? "…" : "Reject"}
         </Button>
@@ -108,7 +109,7 @@ export function ProposalActionMenu({ proposal, onUpdated }: Props) {
           size="sm"
           variant="secondary"
           onClick={() => action("contacted", "mark-contacted")}
-          disabled={busy !== null}
+          disabled={!canEdit || busy !== null}
         >
           {busy === "contacted" ? "…" : "Mark contacted"}
         </Button>
@@ -117,7 +118,7 @@ export function ProposalActionMenu({ proposal, onUpdated }: Props) {
             size="sm"
             variant="secondary"
             onClick={emailCreator}
-            disabled={busy !== null || !proposal.creatorEmail}
+            disabled={!canEdit || busy !== null || !proposal.creatorEmail}
           >
             {busy === "email" ? "…" : "Email creator"}
           </Button>
@@ -144,7 +145,7 @@ export function ProposalActionMenu({ proposal, onUpdated }: Props) {
             <Button
               size="sm"
               onClick={sendInstagramReply}
-              disabled={busy !== null || replyText.trim().length === 0}
+            disabled={!canEdit || busy !== null || replyText.trim().length === 0}
             >
               {busy === "instagram" ? "Sending…" : "Send DM"}
             </Button>
@@ -162,7 +163,7 @@ export function ProposalActionMenu({ proposal, onUpdated }: Props) {
         fullWidth
         variant="secondary"
         value={proposal.workflowStatus}
-        isDisabled={busy !== null}
+        isDisabled={!canEdit || busy !== null}
         onChange={(key) => {
           if (key) changeStatus(key as WorkflowStatus);
         }}

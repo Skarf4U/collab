@@ -1,4 +1,9 @@
-import { jsonError, jsonOk, requireAdmin, zodErrorResponse } from "@/lib/api";
+import {
+  jsonError,
+  jsonOk,
+  requireBrandMember,
+  zodErrorResponse,
+} from "@/lib/api";
 import { instagramReplySchema } from "@/lib/validation/proposalSchemas";
 import { sendInstagramReply } from "@/lib/services/adminProposalService";
 
@@ -6,7 +11,7 @@ export async function POST(
   request: Request,
   ctx: RouteContext<"/api/admin/proposals/[proposalId]/instagram-message">,
 ) {
-  const admin = await requireAdmin();
+  const admin = await requireBrandMember("proposal:write");
   if (admin instanceof Response) return admin;
 
   const { proposalId } = await ctx.params;
@@ -25,6 +30,7 @@ export async function POST(
     admin.brandId,
     proposalId,
     parsed.data.text,
+    admin.memberId,
   );
   if (!result.ok) {
     const status = result.reason === "NOT_FOUND" ? 404 : 400;

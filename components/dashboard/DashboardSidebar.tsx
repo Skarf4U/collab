@@ -10,6 +10,7 @@ import {
   Megaphone,
   Menu,
   Settings,
+  Users,
   X,
   type LucideIcon,
 } from "lucide-react";
@@ -21,6 +22,7 @@ const navIcons: Record<DashboardNavIcon, LucideIcon> = {
   megaphone: Megaphone,
   settings: Settings,
   creditCard: CreditCard,
+  users: Users,
 };
 
 type DashboardSidebarProps = {

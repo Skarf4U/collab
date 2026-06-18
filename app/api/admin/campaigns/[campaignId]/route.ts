@@ -1,4 +1,9 @@
-import { jsonError, jsonOk, requireAdmin, zodErrorResponse } from "@/lib/api";
+import {
+  jsonError,
+  jsonOk,
+  requireBrandMember,
+  zodErrorResponse,
+} from "@/lib/api";
 import { updateCampaignSchema } from "@/lib/validation/campaignSchemas";
 import { updateCampaign } from "@/lib/services/adminCampaignService";
 
@@ -6,7 +11,7 @@ export async function PATCH(
   request: Request,
   ctx: RouteContext<"/api/admin/campaigns/[campaignId]">,
 ) {
-  const admin = await requireAdmin();
+  const admin = await requireBrandMember("campaign:manage");
   if (admin instanceof Response) return admin;
 
   const { campaignId } = await ctx.params;

@@ -15,6 +15,7 @@
     "db:push": "dotenv -e .env.local -- prisma db push",
     "db:seed": "dotenv -e .env.local -- prisma db seed",
     "db:studio": "dotenv -e .env.local -- prisma studio",
+    "backfill:brand-members": "dotenv -e .env.local -- tsx scripts/backfill-brand-members.ts",
     "stripe:seed": "dotenv -e .env.local -- tsx scripts/stripe/seed.ts"
   },
   "prisma": {

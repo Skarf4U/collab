@@ -5,6 +5,7 @@ import type { DashboardNavLink } from "@/components/dashboard/types";
 const links: DashboardNavLink[] = [
   { href: "/admin/proposals", label: "Proposals", icon: "inbox" },
   { href: "/admin/campaigns", label: "Campaigns", icon: "megaphone" },
+  { href: "/admin/settings/team", label: "Team", icon: "users" },
   { href: "/admin/settings/billing", label: "Billing", icon: "creditCard" },
   { href: "/admin/settings", label: "Settings", icon: "settings" },
 ];
