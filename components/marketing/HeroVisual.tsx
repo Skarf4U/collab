@@ -25,8 +25,8 @@ type MockProposal = {
 
 const MOCK_PROPOSALS: MockProposal[] = [
   {
-    id: "maya",
-    creatorHandle: "maya.makes",
+    id: "jasonshome",
+    creatorHandle: "jasonshome",
     subtitle: "Instagram DM",
     source: "INSTAGRAM_DM",
     followerCount: 84_200,
