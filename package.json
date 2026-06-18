@@ -9,6 +9,12 @@
     "lint": "eslint",
     "test": "vitest run",
     "test:watch": "vitest",
+    "test:all": "npm run test && npm run test:e2e",
+    "test:e2e": "dotenv -e .env.e2e -- playwright test",
+    "test:e2e:db:reset": "dotenv -e .env.e2e -- tsx scripts/e2e/reset-db.ts",
+    "test:e2e:headed": "dotenv -e .env.e2e -- playwright test --headed",
+    "test:e2e:report": "playwright show-report",
+    "test:e2e:ui": "dotenv -e .env.e2e -- playwright test --ui",
     "db:generate": "prisma generate",
     "db:migrate": "dotenv -e .env.local -- prisma migrate dev",
     "db:deploy": "dotenv -e .env.local -- prisma migrate deploy",
@@ -42,6 +48,7 @@
     "zod": "^4.4.3"
   },
   "devDependencies": {
+    "@playwright/test": "^1.61.0",
     "@tailwindcss/postcss": "^4",
     "@types/bcryptjs": "^2.4.6",
     "@types/node": "^20",

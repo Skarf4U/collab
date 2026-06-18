@@ -107,6 +107,7 @@ export function CampaignsManager({
           {campaigns.map((campaign) => (
             <div
               key={campaign.id}
+              data-testid={`campaign-card-${campaign.slug}`}
               className="rounded-xl border border-border bg-surface p-4"
             >
               <div className="flex flex-wrap items-start justify-between gap-3">

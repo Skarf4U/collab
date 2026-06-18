@@ -1,0 +1,102 @@
+name: Test
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  unit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run test
+
+  e2e:
+    runs-on: ubuntu-latest
+    env:
+      DATABASE_URL: ${{ secrets.E2E_DATABASE_URL }}
+      DATABASE_URL_UNPOOLED: ${{ secrets.E2E_DATABASE_URL_UNPOOLED }}
+      AUTH_SECRET: ${{ secrets.E2E_AUTH_SECRET }}
+      APP_BASE_URL: http://127.0.0.1:3001
+      BILLING_ENFORCEMENT: "false"
+      SEED_ADMIN_EMAIL: admin@example.com
+      SEED_ADMIN_PASSWORD: password123
+      META_APP_SECRET: e2e-meta-secret
+      IG_WEBHOOK_VERIFY_TOKEN: e2e-verify-token
+      STRIPE_SECRET_KEY: sk_test_e2e
+      STRIPE_WEBHOOK_SECRET: whsec_e2e
+      NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY: pk_test_e2e
+      STRIPE_PRICE_PRO_MONTHLY: price_e2e_pro
+      STRIPE_PRICE_TEAM_MONTHLY: price_e2e_team
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - name: Check E2E database secrets
+        id: e2e-db
+        run: |
+          if [ -n "$DATABASE_URL" ]; then
+            echo "configured=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "configured=false" >> "$GITHUB_OUTPUT"
+            echo "Skipping E2E because E2E_DATABASE_URL is not configured."
+          fi
+      - run: npm ci
+        if: steps.e2e-db.outputs.configured == 'true'
+      - name: Cache Playwright browsers
+        if: steps.e2e-db.outputs.configured == 'true'
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: ${{ runner.os }}-playwright-${{ hashFiles('package-lock.json') }}
+          restore-keys: |
+            ${{ runner.os }}-playwright-
+      - name: Install Chromium
+        if: steps.e2e-db.outputs.configured == 'true'
+        run: npx playwright install --with-deps chromium
+      - name: Create .env.e2e
+        if: steps.e2e-db.outputs.configured == 'true'
+        run: |
+          {
+            echo "DATABASE_URL=$DATABASE_URL"
+            echo "DATABASE_URL_UNPOOLED=${DATABASE_URL_UNPOOLED:-$DATABASE_URL}"
+            echo "E2E_ALLOW_NON_TEST_DATABASE=false"
+            echo "AUTH_SECRET=${AUTH_SECRET:-$(openssl rand -base64 32)}"
+            echo "APP_BASE_URL=$APP_BASE_URL"
+            echo "BILLING_ENFORCEMENT=$BILLING_ENFORCEMENT"
+            echo "SEED_ADMIN_EMAIL=$SEED_ADMIN_EMAIL"
+            echo "SEED_ADMIN_PASSWORD=$SEED_ADMIN_PASSWORD"
+            echo "TOKEN_ENCRYPTION_KEY=$(openssl rand -base64 32)"
+            echo "META_APP_SECRET=$META_APP_SECRET"
+            echo "IG_WEBHOOK_VERIFY_TOKEN=$IG_WEBHOOK_VERIFY_TOKEN"
+            echo "IG_LLM_SCOPE_ENABLED=false"
+            echo "SCOPE_PARSER_PROVIDER=mock"
+            echo "STRIPE_SECRET_KEY=$STRIPE_SECRET_KEY"
+            echo "STRIPE_WEBHOOK_SECRET=$STRIPE_WEBHOOK_SECRET"
+            echo "NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY=$NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY"
+            echo "STRIPE_PRICE_PRO_MONTHLY=$STRIPE_PRICE_PRO_MONTHLY"
+            echo "STRIPE_PRICE_TEAM_MONTHLY=$STRIPE_PRICE_TEAM_MONTHLY"
+          } > .env.e2e
+      - name: Migrate and seed E2E database
+        if: steps.e2e-db.outputs.configured == 'true'
+        run: npm run test:e2e:db:reset
+      - name: Run Playwright
+        if: steps.e2e-db.outputs.configured == 'true'
+        run: npm run test:e2e -- --project=chromium
+      - name: Upload Playwright artifacts
+        if: always() && steps.e2e-db.outputs.configured == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-artifacts
+          path: |
+            playwright-report
+            test-results
+          if-no-files-found: ignore

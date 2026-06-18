@@ -17,7 +17,7 @@ export function EstimatedPayoutPanel({
   hasDeliverable,
 }: EstimatedPayoutPanelProps) {
   return (
-    <div className="rounded-2xl bg-foreground p-5 text-white">
+    <div className="rounded-2xl bg-foreground p-5 text-white" data-testid="estimated-payout-panel">
       <div className="flex items-center justify-between">
         <span className="text-xs font-medium uppercase tracking-wide text-white/60">
           Estimated payout
@@ -39,6 +39,7 @@ export function EstimatedPayoutPanel({
           <>
             <motion.span
               key={formattedPayout ?? "loading"}
+              data-testid="estimated-payout-total"
               initial={{ opacity: 0, y: 6 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.18, ease: "easeOut" }}
@@ -47,7 +48,9 @@ export function EstimatedPayoutPanel({
               {formattedPayout ?? "—"}
             </motion.span>
             {!loading && formattedBreakdown ? (
-              <p className="mt-2 text-xs text-white/50">{formattedBreakdown}</p>
+              <p className="mt-2 text-xs text-white/50" data-testid="estimated-payout-breakdown">
+                {formattedBreakdown}
+              </p>
             ) : null}
           </>
         )}

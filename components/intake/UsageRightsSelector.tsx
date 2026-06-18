@@ -29,6 +29,7 @@ export function UsageRightsSelector({
           <button
             key={option.value}
             type="button"
+            data-testid={`usage-rights-${option.value}`}
             role="radio"
             aria-checked={selected}
             onClick={() => onChange(option.value)}

@@ -99,7 +99,11 @@ export function ProposalTable({
           </Table.Header>
           <Table.Body>
             {proposals.map((proposal) => (
-              <Table.Row key={proposal.id} id={proposal.id}>
+              <Table.Row
+                key={proposal.id}
+                id={proposal.id}
+                data-testid={`proposal-row-${proposal.creatorHandle}`}
+              >
                 {bulkEnabled ? (
                   <Table.Cell>
                     <input

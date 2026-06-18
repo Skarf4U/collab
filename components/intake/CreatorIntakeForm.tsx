@@ -240,7 +240,7 @@ export function CreatorIntakeForm({
               )}
 
               {step === "scope" && (
-                <section className="space-y-4">
+                <section className="space-y-4" data-testid="intake-scope-step">
                   {metrics && (
                     <p className="text-sm text-muted-foreground">
                       Estimate for @
@@ -397,6 +397,7 @@ function HandleStep({
   return (
     <form
       className="space-y-4"
+      data-testid="intake-handle-step"
       onSubmit={(e) => {
         e.preventDefault();
         onContinue();
@@ -410,6 +411,7 @@ function HandleStep({
         <InputGroup fullWidth>
           <InputGroup.Prefix>@</InputGroup.Prefix>
           <InputGroup.Input
+            data-testid="creator-handle-input"
             value={handle}
             onChange={(e) => onHandle(e.target.value)}
             placeholder="yourhandle"
@@ -422,6 +424,7 @@ function HandleStep({
 
       <Field label="Name" error={errors.name}>
         <Input
+          data-testid="creator-name-input"
           value={name}
           onChange={(e) => onName(e.target.value)}
           placeholder="Optional"
@@ -431,6 +434,7 @@ function HandleStep({
 
       <Field label="Email" error={errors.email}>
         <Input
+          data-testid="creator-email-input"
           value={email}
           onChange={(e) => onEmail(e.target.value)}
           type="email"
@@ -502,7 +506,7 @@ function IneligibleStep({
   });
 
   return (
-    <section className="space-y-5">
+    <section className="space-y-5" data-testid="intake-ineligible-step">
       <div className="rounded-2xl border border-border bg-surface p-6 text-center">
         <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-surface-muted text-2xl">
           🌱
@@ -537,7 +541,7 @@ function DoneStep({
   creatorName: string;
 }) {
   return (
-    <section className="flex flex-col items-center py-10 text-center">
+    <section className="flex flex-col items-center py-10 text-center" data-testid="intake-done-step">
       <motion.div
         initial={{ scale: 0.6, opacity: 0 }}
         animate={{ scale: 1, opacity: 1 }}
@@ -559,9 +563,13 @@ function DoneStep({
           <span className="text-xs uppercase tracking-wide text-white/60">
             Suggested rate
           </span>
-          <p className="tabular-nums mt-1 text-3xl font-semibold">{payout}</p>
+          <p className="tabular-nums mt-1 text-3xl font-semibold" data-testid="final-payout-total">
+            {payout}
+          </p>
           {breakdown ? (
-            <p className="mt-2 text-xs text-white/50">{breakdown}</p>
+            <p className="mt-2 text-xs text-white/50" data-testid="final-payout-breakdown">
+              {breakdown}
+            </p>
           ) : null}
         </div>
       ) : null}

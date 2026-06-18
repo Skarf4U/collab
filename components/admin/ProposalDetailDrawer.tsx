@@ -140,6 +140,7 @@ export function ProposalDetailDrawer({
             transition={{ type: "spring", stiffness: 320, damping: 34 }}
             role="dialog"
             aria-label={`Proposal from ${proposal.creatorHandle}`}
+            data-testid="proposal-drawer"
           >
             <div className="flex items-start justify-between border-b border-border p-5">
               <div>

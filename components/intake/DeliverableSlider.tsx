@@ -20,9 +20,10 @@ export function DeliverableSlider({
 }: DeliverableSliderProps) {
   const id = useId();
   const ticks = Array.from({ length: max + 1 }, (_, i) => i);
+  const testId = `${label.toLowerCase()}-slider`;
 
   return (
-    <div className="rounded-xl border border-border bg-surface p-4">
+    <div className="rounded-xl border border-border bg-surface p-4" data-testid={testId}>
       <div className="flex items-baseline justify-between">
         <label htmlFor={id} className="text-sm font-medium text-foreground">
           {label}
@@ -36,6 +37,7 @@ export function DeliverableSlider({
       ) : null}
       <input
         id={id}
+        data-testid={`${testId}-input`}
         type="range"
         min={0}
         max={max}
@@ -50,6 +52,7 @@ export function DeliverableSlider({
           <button
             key={tick}
             type="button"
+            data-testid={`${testId}-${tick}`}
             onClick={() => onChange(tick)}
             aria-label={`Set ${label} to ${tick}`}
             className={cn(

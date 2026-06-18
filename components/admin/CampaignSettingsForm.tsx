@@ -104,6 +104,7 @@ export function CampaignSettingsForm({ campaign, onSaved, onCancel }: Props) {
   return (
     <form
       onSubmit={submit}
+      data-testid="campaign-settings-form"
       className="rounded-xl border border-border bg-surface p-5"
     >
       <h2 className="text-base font-semibold text-foreground">
@@ -113,6 +114,7 @@ export function CampaignSettingsForm({ campaign, onSaved, onCancel }: Props) {
       <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
         <FormField label="Name" errors={errors.name}>
           <Input
+            data-testid="campaign-name-input"
             value={name}
             onChange={(e) => handleNameChange(e.target.value)}
             placeholder="Summer Creator Collabs"
@@ -122,6 +124,7 @@ export function CampaignSettingsForm({ campaign, onSaved, onCancel }: Props) {
         </FormField>
         <FormField label="Public slug" errors={errors.slug} hint="/apply/<brand>">
           <Input
+            data-testid="campaign-slug-input"
             value={slug}
             onChange={(e) => {
               setSlug(e.target.value);
@@ -138,6 +141,7 @@ export function CampaignSettingsForm({ campaign, onSaved, onCancel }: Props) {
           errors={errors.minFollowers}
         >
           <Input
+            data-testid="campaign-min-followers-input"
             type="number"
             min={0}
             value={minFollowers}
@@ -151,6 +155,7 @@ export function CampaignSettingsForm({ campaign, onSaved, onCancel }: Props) {
           errors={errors.minEngagementRate}
         >
           <Input
+            data-testid="campaign-min-engagement-input"
             type="number"
             min={0}
             step="0.1"
@@ -166,6 +171,7 @@ export function CampaignSettingsForm({ campaign, onSaved, onCancel }: Props) {
           errors={errors.baseRatePer10kCents}
         >
           <Input
+            data-testid="campaign-base-rate-input"
             type="number"
             min={0}
             step="0.01"
@@ -177,6 +183,7 @@ export function CampaignSettingsForm({ campaign, onSaved, onCancel }: Props) {
         </FormField>
         <FormField label="Rate per reel ($)" errors={errors.ratePerReelCents}>
           <Input
+            data-testid="campaign-reel-rate-input"
             type="number"
             min={0}
             step="0.01"
@@ -191,6 +198,7 @@ export function CampaignSettingsForm({ campaign, onSaved, onCancel }: Props) {
           errors={errors.ratePerStoryCents}
         >
           <Input
+            data-testid="campaign-story-rate-input"
             type="number"
             min={0}
             step="0.01"
@@ -207,6 +215,7 @@ export function CampaignSettingsForm({ campaign, onSaved, onCancel }: Props) {
           errors={errors.adUsage30DayMultiplier}
         >
           <Input
+            data-testid="campaign-usage-30-input"
             type="number"
             min={1}
             step="0.05"
@@ -221,6 +230,7 @@ export function CampaignSettingsForm({ campaign, onSaved, onCancel }: Props) {
           errors={errors.adUsage90DayMultiplier}
         >
           <Input
+            data-testid="campaign-usage-90-input"
             type="number"
             min={1}
             step="0.05"
@@ -234,6 +244,7 @@ export function CampaignSettingsForm({ campaign, onSaved, onCancel }: Props) {
 
       <label className="mt-4 flex items-center gap-2 text-sm text-foreground">
         <input
+          data-testid="campaign-active-checkbox"
           type="checkbox"
           checked={isActive}
           onChange={(e) => setIsActive(e.target.checked)}
