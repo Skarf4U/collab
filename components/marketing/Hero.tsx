@@ -40,7 +40,7 @@ export function Hero({
           <div className="mx-auto mt-9 flex max-w-sm flex-row items-stretch justify-center gap-2 sm:max-w-none sm:gap-4">
             <Link
               href={primaryHref}
-              className="inline-flex h-11 min-w-0 flex-1 items-center justify-center rounded-full bg-zinc-950 px-3 font-mono text-xs font-medium tracking-wide text-white uppercase transition-colors hover:bg-zinc-800 sm:h-13 sm:flex-none sm:px-8 sm:text-sm"
+              className="inline-flex h-11 min-w-0 flex-1 items-center justify-center rounded-full bg-primary px-3 font-mono text-xs font-medium tracking-wide text-primary-foreground uppercase transition-colors hover:bg-primary-hover sm:h-13 sm:flex-none sm:px-8 sm:text-sm"
             >
               {primaryLabel}
             </Link>
