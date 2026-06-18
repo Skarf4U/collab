@@ -43,7 +43,7 @@ function FooterColumn({
 export function SiteFooter() {
   return (
     <footer className="bg-zinc-950 px-4 py-14 text-white sm:px-6">
-      <div className="mx-auto flex max-w-5xl flex-col justify-between gap-10 sm:flex-row">
+      <div className="mx-auto flex max-w-6xl flex-col justify-between gap-10 sm:flex-row">
         <div className="max-w-xs">
           <Image
             src="/collab-full-logo.png"
@@ -64,7 +64,7 @@ export function SiteFooter() {
         </div>
       </div>
 
-      <div className="mx-auto mt-12 max-w-5xl border-t border-white/10 pt-6">
+      <div className="mx-auto mt-12 max-w-6xl border-t border-white/10 pt-6">
         <p className="font-mono text-xs tracking-wide text-zinc-500 uppercase">
           &copy; {new Date().getFullYear()} Collab
         </p>

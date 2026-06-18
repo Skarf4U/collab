@@ -50,7 +50,7 @@ export function BeforeAfter({ primaryHref }: { primaryHref: string }) {
         </p>
       </div>
 
-      <div className="mx-auto grid max-w-5xl gap-6 lg:grid-cols-2">
+      <div className="mx-auto grid max-w-6xl gap-6 lg:grid-cols-2">
         {/* Before */}
         <div className="flex flex-col rounded-3xl bg-surface-muted p-8 sm:p-10">
           <p className="font-mono text-xs font-medium tracking-wide text-muted-foreground uppercase">

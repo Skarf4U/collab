@@ -9,7 +9,7 @@ export function FinalCta({
 }) {
   return (
     <section className="px-4 pb-20 sm:px-6 sm:pb-28">
-      <div className="relative mx-auto max-w-5xl overflow-hidden rounded-3xl bg-primary px-8 py-16 text-zinc-950 sm:px-12 sm:py-20">
+      <div className="relative mx-auto max-w-6xl overflow-hidden rounded-3xl bg-primary px-8 py-16 text-zinc-950 sm:px-12 sm:py-20">
         <div
           aria-hidden
           className="pointer-events-none absolute inset-0 select-none bg-[linear-gradient(to_right,rgba(9,9,11,0.06)_1px,transparent_1px),linear-gradient(to_bottom,rgba(9,9,11,0.06)_1px,transparent_1px)] bg-size-[48px_48px]"

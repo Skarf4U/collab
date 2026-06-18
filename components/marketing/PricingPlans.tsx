@@ -25,7 +25,7 @@ export function PricingPlans({ ctas, embedded = false }: PricingPlansProps) {
       aria-labelledby="pricing-plans-heading"
       className={embedded ? undefined : "px-4 pb-16 sm:px-6 sm:pb-20"}
     >
-      <div className={embedded ? undefined : "mx-auto max-w-5xl"}>
+      <div className={embedded ? undefined : "mx-auto max-w-6xl"}>
         <h2 id="pricing-plans-heading" className="sr-only">
           Subscription plans
         </h2>

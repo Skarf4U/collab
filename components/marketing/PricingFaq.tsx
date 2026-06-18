@@ -11,7 +11,7 @@ export function PricingFaq() {
       aria-labelledby="pricing-faq-heading"
       className="px-4 pb-16 sm:px-6 sm:pb-20"
     >
-      <div className="mx-auto max-w-5xl">
+      <div className="mx-auto max-w-6xl">
         <h2
           id="pricing-faq-heading"
           className="font-display text-3xl leading-[0.95] font-extrabold tracking-tighter text-balance text-foreground sm:text-4xl"

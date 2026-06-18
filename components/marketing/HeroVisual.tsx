@@ -288,7 +288,7 @@ export function HeroVisual({ className = "" }: { className?: string }) {
     <div
       role="img"
       aria-label="Collab pipeline preview: a creator submits scope via Instagram DM quick replies, receives an auto-priced estimate, and appears in the proposals table."
-      className={`relative mx-auto w-full max-w-4xl ${className}`}
+      className={`relative mx-auto w-full max-w-6xl ${className}`}
     >
       <div className="relative pb-24 sm:pb-28 lg:min-h-0 lg:pb-0">
         <InstagramChatCard
@@ -314,7 +314,7 @@ export function HeroVisual({ className = "" }: { className?: string }) {
             </div>
             <div
               aria-hidden
-              className="pointer-events-none absolute inset-y-0 right-0 z-10 w-20 bg-gradient-to-l from-surface via-surface/80 to-transparent lg:hidden"
+              className="pointer-events-none absolute inset-y-0 right-0 z-10 w-20 bg-linear-to-l from-surface via-surface/80 to-transparent lg:hidden"
             />
           </div>
         </div>
