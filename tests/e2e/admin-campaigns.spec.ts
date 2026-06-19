@@ -1,7 +1,5 @@
 import { expect, test } from "@playwright/test";
-
-const ADMIN_EMAIL = process.env.SEED_ADMIN_EMAIL ?? "admin@example.com";
-const ADMIN_PASSWORD = process.env.SEED_ADMIN_PASSWORD ?? "password123";
+import { signInAsAdmin } from "../helpers/e2eSignIn";
 const runtimeImport = new Function("specifier", "return import(specifier)") as (
   specifier: string,
 ) => Promise<Record<string, unknown>>;
@@ -15,14 +13,6 @@ function uniqueE2eId(testInfo: { workerIndex: number }, label: string): string {
 async function db(): Promise<any> {
   const { prisma } = await runtimeImport("../../../lib/prisma");
   return prisma;
-}
-
-async function signInAsAdmin(page: any) {
-  await page.goto("/brand/signin");
-  await page.getByLabel("Email").fill(ADMIN_EMAIL);
-  await page.getByLabel("Password").fill(ADMIN_PASSWORD);
-  await page.getByRole("button", { name: "Signin" }).click();
-  await expect(page).toHaveURL(/\/admin\/proposals/);
 }
 
 async function deleteCampaignBySlug(slug: string) {
@@ -39,14 +29,17 @@ async function deleteCampaignBySlug(slug: string) {
 }
 
 test.describe("admin campaigns", () => {
-  test("creates, edits, and activates a campaign", async ({ page }, testInfo) => {
+  test("creates, edits, and activates a campaign", async ({
+    page,
+    request,
+  }, testInfo) => {
     const base = uniqueE2eId(testInfo, "campaign");
     const slug = `${base}-draft`;
     const editedSlug = `${base}-edited`;
     await deleteCampaignBySlug(slug);
     await deleteCampaignBySlug(editedSlug);
 
-    await signInAsAdmin(page);
+    await signInAsAdmin(request);
     await page.goto("/admin/campaigns");
     await expect(page.getByRole("heading", { name: "Campaigns" })).toBeVisible();
 

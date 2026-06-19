@@ -31,32 +31,37 @@ function GoogleMark() {
   );
 }
 
-function GoogleSubmit() {
+function GoogleSubmit({ label }: { label: string }) {
   const { pending } = useFormStatus();
   return (
     <button
       type="submit"
       disabled={pending}
       aria-busy={pending}
-      className="inline-flex h-12 w-full select-none items-center justify-center gap-2.5 rounded-lg bg-white font-medium text-zinc-900 shadow-sm ring-1 ring-zinc-300 transition-colors duration-150 outline-none hover:bg-zinc-50 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:cursor-not-allowed disabled:opacity-60"
+      className="inline-flex h-12 w-full select-none items-center justify-center gap-2.5 rounded-xl bg-zinc-800 font-medium text-white ring-1 ring-zinc-700 transition-colors duration-150 outline-none hover:bg-zinc-700 focus-visible:ring-2 focus-visible:ring-zinc-500 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-950 disabled:cursor-not-allowed disabled:opacity-60"
     >
       <GoogleMark />
-      Continue with Google
+      {pending ? "Continuing…" : label}
     </button>
   );
 }
 
 export function GoogleAuthButton({
   intent,
+  mode = "signin",
   plan,
 }: {
   intent: GoogleIntent;
+  mode?: "signin" | "signup";
   plan?: string;
 }) {
   const action = startGoogleAuth.bind(null, intent, plan);
+  const label =
+    mode === "signup" ? "Sign up with Google" : "Sign in with Google";
+
   return (
     <form action={action}>
-      <GoogleSubmit />
+      <GoogleSubmit label={label} />
     </form>
   );
 }

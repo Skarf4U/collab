@@ -1,35 +1,29 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
+import { signInAsAdmin } from "../helpers/e2eSignIn";
 
-const ADMIN_EMAIL = process.env.SEED_ADMIN_EMAIL ?? "admin@example.com";
-const ADMIN_PASSWORD = process.env.SEED_ADMIN_PASSWORD ?? "password123";
 const BRAND_SLUG = "example-studio";
-
-async function signInAsAdmin(page: Page) {
-  await page.goto("/brand/signin");
-  await expect(page.getByRole("heading", { name: "Brand signin" })).toBeVisible();
-  await page.getByLabel("Email").fill(ADMIN_EMAIL);
-  await page.getByLabel("Password").fill(ADMIN_PASSWORD);
-  await page.getByRole("button", { name: "Signin" }).click();
-  await expect(page).toHaveURL(/\/admin\/proposals/);
-}
 
 test.describe("launch smoke", () => {
   test("redirects protected admin routes to brand signin", async ({ page }) => {
     await page.goto("/admin/proposals");
     await expect(page).toHaveURL(/\/brand\/signin/);
-    await expect(page.getByRole("heading", { name: "Brand signin" })).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: "Welcome to Collab" }),
+    ).toBeVisible();
   });
 
-  test("shows a generic error for invalid brand signin", async ({ page }) => {
+  test("shows Google-only signin on brand signin page", async ({ page }) => {
     await page.goto("/brand/signin");
-    await page.getByLabel("Email").fill("wrong@example.com");
-    await page.getByLabel("Password").fill("not-the-password");
-    await page.getByRole("button", { name: "Signin" }).click();
-    await expect(page.getByRole("alert")).toBeVisible();
+    await expect(
+      page.getByRole("button", { name: "Sign in with Google" }),
+    ).toBeVisible();
+    await expect(page.getByLabel("Email")).toHaveCount(0);
+    await expect(page.getByLabel("Password")).toHaveCount(0);
   });
 
-  test("signs in seeded brand admin", async ({ page }) => {
-    await signInAsAdmin(page);
+  test("signs in seeded brand admin", async ({ page, request }) => {
+    await signInAsAdmin(request);
+    await page.goto("/admin/proposals");
     await expect(page.getByRole("heading", { name: "Proposals" })).toBeVisible();
   });
 

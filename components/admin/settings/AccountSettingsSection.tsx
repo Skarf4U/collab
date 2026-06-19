@@ -30,14 +30,12 @@ type AccountSettingsSectionProps = {
   name: string | null;
   email: string | null;
   image: string | null;
-  hasPassword: boolean;
 };
 
 export function AccountSettingsSection({
   name,
   email,
   image,
-  hasPassword,
 }: AccountSettingsSectionProps) {
   const [editingName, setEditingName] = useState(false);
   const [displayName, setDisplayName] = useState(name ?? "");
@@ -57,7 +55,6 @@ export function AccountSettingsSection({
   }, [state.success]);
 
   const initials = getInitials(name, email);
-  const signInMethod = hasPassword ? "Email and password" : "Google";
 
   return (
     <SettingsSection
@@ -136,18 +133,10 @@ export function AccountSettingsSection({
       <SettingsRow
         label="Email address"
         value={email ?? "—"}
-        hint={
-          hasPassword
-            ? "Contact support to change your email address."
-            : "Managed by Google."
-        }
+        hint="Managed by Google."
       />
 
-      <SettingsRow
-        label="Sign-in method"
-        value={signInMethod}
-        isLast
-      />
+      <SettingsRow label="Sign-in method" value="Google" isLast />
     </SettingsSection>
   );
 }

@@ -5,8 +5,8 @@ import { dashboardPath } from "@/lib/auth/dashboardPath";
  * Edge-safe Auth.js config. Contains NO database adapter and NO providers that
  * import Node-only libraries (bcrypt/Prisma). This is the config imported by
  * `proxy.ts` so the proxy can read the JWT session and run optimistic redirects
- * without pulling in the database layer. The full config (with the Credentials
- * provider) lives in `auth.ts`.
+ * without pulling in the database layer. The full config (with Google OAuth)
+ * lives in `auth.ts`.
  */
 export const authConfig = {
   pages: {

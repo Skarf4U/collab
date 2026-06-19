@@ -1,7 +1,5 @@
 import { expect, test } from "@playwright/test";
-
-const ADMIN_EMAIL = process.env.SEED_ADMIN_EMAIL ?? "admin@example.com";
-const ADMIN_PASSWORD = process.env.SEED_ADMIN_PASSWORD ?? "password123";
+import { signInAsAdmin } from "../helpers/e2eSignIn";
 const runtimeImport = new Function("specifier", "return import(specifier)") as (
   specifier: string,
 ) => Promise<Record<string, unknown>>;
@@ -9,14 +7,6 @@ const runtimeImport = new Function("specifier", "return import(specifier)") as (
 async function db(): Promise<any> {
   const { prisma } = await runtimeImport("../../../lib/prisma");
   return prisma;
-}
-
-async function signInAsAdmin(page: any) {
-  await page.goto("/brand/signin");
-  await page.getByLabel("Email").fill(ADMIN_EMAIL);
-  await page.getByLabel("Password").fill(ADMIN_PASSWORD);
-  await page.getByRole("button", { name: "Signin" }).click();
-  await expect(page).toHaveURL(/\/admin\/proposals/);
 }
 
 async function clearSeedBrandBilling() {
@@ -34,9 +24,11 @@ async function clearSeedBrandBilling() {
 test.describe("billing surfaces", () => {
   test("shows billing plan choices for a signed-in brand without a subscription", async ({
     page,
+    request,
   }) => {
     await clearSeedBrandBilling();
-    await signInAsAdmin(page);
+    await signInAsAdmin(request);
+    await page.goto("/admin/proposals");
 
     await page.goto("/admin/settings/billing");
     await expect(page.getByRole("heading", { name: "Billing" })).toBeVisible();
@@ -46,9 +38,13 @@ test.describe("billing surfaces", () => {
     await expect(page.getByRole("button", { name: "Start 14-day trial" }).first()).toBeVisible();
   });
 
-  test("prompts for a subscription when billing is required", async ({ page }) => {
+  test("prompts for a subscription when billing is required", async ({
+    page,
+    request,
+  }) => {
     await clearSeedBrandBilling();
-    await signInAsAdmin(page);
+    await signInAsAdmin(request);
+    await page.goto("/admin/proposals");
 
     await page.goto("/admin/settings/billing?required=1");
     await expect(page.getByText("A subscription is required to access your dashboard.")).toBeVisible();

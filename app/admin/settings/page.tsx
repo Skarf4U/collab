@@ -23,7 +23,7 @@ export default async function AdminSettingsPage({
   const [user, brand, igStatus] = await Promise.all([
     prisma.user.findUnique({
       where: { id: session.user.id },
-      select: { name: true, email: true, passwordHash: true },
+      select: { name: true, email: true },
     }),
     getBrandSettings(session.user.brandId),
     getStatus(session.user.brandId),
@@ -55,7 +55,6 @@ export default async function AdminSettingsPage({
           name={user?.name ?? session.user.name ?? null}
           email={user?.email ?? session.user.email ?? null}
           image={session.user.image ?? null}
-          hasPassword={Boolean(user?.passwordHash)}
         />
         <BrandSettingsSection brand={brand} intakeUrl={intakeUrl} />
         <IntegrationsSettingsSection
