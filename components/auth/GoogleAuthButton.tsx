@@ -38,7 +38,7 @@ function GoogleSubmit({ label }: { label: string }) {
       type="submit"
       disabled={pending}
       aria-busy={pending}
-      className="inline-flex h-12 w-full select-none items-center justify-center gap-2.5 rounded-xl bg-zinc-800 font-medium text-white ring-1 ring-zinc-700 transition-colors duration-150 outline-none hover:bg-zinc-700 focus-visible:ring-2 focus-visible:ring-zinc-500 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-950 disabled:cursor-not-allowed disabled:opacity-60"
+      className="inline-flex h-12 w-full cursor-pointer select-none items-center justify-center gap-2.5 rounded-xl bg-white font-medium text-zinc-950 shadow-sm ring-1 ring-white/70 transition-colors duration-150 outline-none hover:bg-zinc-100 focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-950 disabled:cursor-not-allowed disabled:opacity-60"
     >
       <GoogleMark />
       {pending ? "Continuing…" : label}
