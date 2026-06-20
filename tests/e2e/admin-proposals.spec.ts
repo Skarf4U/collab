@@ -1,9 +1,8 @@
 import { readFile } from "node:fs/promises";
 import { expect, test, type Page } from "@playwright/test";
+import { signInAsAdmin } from "../helpers/e2eSignIn";
 
 type UsageDays = 0 | 30 | 90;
-const ADMIN_EMAIL = process.env.SEED_ADMIN_EMAIL ?? "admin@example.com";
-const ADMIN_PASSWORD = process.env.SEED_ADMIN_PASSWORD ?? "password123";
 const runtimeImport = new Function("specifier", "return import(specifier)") as (
   specifier: string,
 ) => Promise<Record<string, unknown>>;
@@ -17,14 +16,6 @@ function uniqueE2eId(testInfo: { workerIndex: number }, label: string): string {
 async function db(): Promise<any> {
   const { prisma } = await runtimeImport("../../../lib/prisma");
   return prisma;
-}
-
-async function signInAsAdmin(page: Page) {
-  await page.goto("/brand/signin");
-  await page.getByLabel("Email").fill(ADMIN_EMAIL);
-  await page.getByLabel("Password").fill(ADMIN_PASSWORD);
-  await page.getByRole("button", { name: "Signin" }).click();
-  await expect(page).toHaveURL(/\/admin\/proposals/);
 }
 
 async function seedBrand(): Promise<any> {
@@ -120,10 +111,13 @@ async function openProposal(page: Page, handle: string) {
 }
 
 test.describe("admin proposals", () => {
-  test("shows a newly submitted proposal in search results", async ({ page }, testInfo) => {
+  test("shows a newly submitted proposal in search results", async ({
+    page,
+    request,
+  }, testInfo) => {
     const handle = uniqueE2eId(testInfo, "proposal-appears");
     await createProposalFixture({ handle });
-    await signInAsAdmin(page);
+    await signInAsAdmin(request);
 
     await page.goto("/admin/proposals");
     await page.getByPlaceholder("Handle, name, or email").fill(handle);
@@ -134,8 +128,9 @@ test.describe("admin proposals", () => {
 
   test("persists approve, contacted, reject, and manual status actions", async ({
     page,
+    request,
   }, testInfo) => {
-    await signInAsAdmin(page);
+    await signInAsAdmin(request);
 
     const approveHandle = uniqueE2eId(testInfo, "approve");
     await createProposalFixture({ handle: approveHandle });
@@ -174,10 +169,10 @@ test.describe("admin proposals", () => {
     );
   });
 
-  test("exports filtered proposals as CSV", async ({ page }, testInfo) => {
+  test("exports filtered proposals as CSV", async ({ page, request }, testInfo) => {
     const handle = uniqueE2eId(testInfo, "csv");
     await createProposalFixture({ handle });
-    await signInAsAdmin(page);
+    await signInAsAdmin(request);
 
     await page.goto("/admin/proposals");
     await page.getByPlaceholder("Handle, name, or email").fill(handle);
@@ -196,11 +191,11 @@ test.describe("admin proposals", () => {
     expect(csv).toContain("calculatedPayoutCents");
   });
 
-  test("creates an email intent for web proposals", async ({ page }, testInfo) => {
+  test("creates an email intent for web proposals", async ({ page, request }, testInfo) => {
     const handle = uniqueE2eId(testInfo, "email");
     await deleteCreatorData(handle);
     const proposal = await createProposalFixture({ handle });
-    await signInAsAdmin(page);
+    await signInAsAdmin(request);
 
     const response = await page.request.post(`/api/admin/proposals/${proposal.id}/email`);
     expect(response.ok()).toBe(true);
@@ -216,6 +211,7 @@ test.describe("admin proposals", () => {
 
   test("shows dashboard DM reply controls for Instagram proposals", async ({
     page,
+    request,
   }, testInfo) => {
     const handle = uniqueE2eId(testInfo, "dm");
     const instagramScopedUserId = `igsid_${handle}`;
@@ -229,7 +225,7 @@ test.describe("admin proposals", () => {
       proposalId: proposal.id,
       instagramScopedUserId,
     });
-    await signInAsAdmin(page);
+    await signInAsAdmin(request);
 
     await openProposal(page, handle);
     await expect(page.getByText("Via Instagram DM")).toBeVisible();

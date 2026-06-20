@@ -28,6 +28,7 @@ export default defineConfig({
       ...process.env,
       APP_BASE_URL: baseURL,
       BILLING_ENFORCEMENT: process.env.BILLING_ENFORCEMENT ?? "false",
+      E2E_TEST_MODE: "true",
     },
   },
   projects: [

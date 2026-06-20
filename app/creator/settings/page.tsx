@@ -4,14 +4,16 @@ import { auth } from "@/auth";
 import { signinPath } from "@/lib/auth/dashboardPath";
 import { getCreatorProfile } from "@/lib/services/creatorProposalService";
 
-export default async function CreatorSettingsPage() {
+export default async function CreatorSettingsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ connected?: string; error?: string }>;
+}) {
   const session = await auth();
   if (!session?.user?.id) redirect(signinPath("CREATOR"));
 
+  const params = await searchParams;
   const profile = await getCreatorProfile(session.user.id);
-  const isPlaceholderEmail = session.user.email?.endsWith(
-    "@creators.collab.local",
-  );
 
   return (
     <div className="max-w-lg">
@@ -23,6 +25,18 @@ export default async function CreatorSettingsPage() {
           Manage how Collab identifies your proposals.
         </p>
       </div>
+
+      {params.error ? (
+        <p className="mb-4 text-sm text-danger" role="alert">
+          {params.error}
+        </p>
+      ) : null}
+
+      {params.connected === "instagram" ? (
+        <p className="mb-4 text-sm text-tier-green" role="status">
+          Instagram connected.
+        </p>
+      ) : null}
 
       <section className="rounded-xl border border-border bg-surface p-5">
         <h2 className="text-sm font-medium text-foreground">Instagram</h2>
@@ -45,17 +59,10 @@ export default async function CreatorSettingsPage() {
 
       <section className="mt-4 rounded-xl border border-border bg-surface p-5">
         <h2 className="text-sm font-medium text-foreground">Email</h2>
-        {isPlaceholderEmail ? (
-          <p className="mt-2 text-sm text-muted-foreground">
-            You signed in with Instagram. Use email signin to add an address
-            for notifications (coming soon).
-          </p>
-        ) : (
-          <p className="mt-2 text-sm text-muted-foreground">
-            Signed in as {session.user.email}. Proposals with this email are
-            linked to your account.
-          </p>
-        )}
+        <p className="mt-2 text-sm text-muted-foreground">
+          Signed in as {session.user.email}. Proposals with this email are linked
+          to your account.
+        </p>
       </section>
     </div>
   );

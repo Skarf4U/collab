@@ -49,9 +49,8 @@ export async function findOrCreateBrandFromGoogle(
 }
 
 /**
- * Resolve a creator account from a verified Google profile. Mirrors the email
- * magic-link flow: find-or-create by email, mark verified, and link any
- * proposals that were submitted with this email.
+ * Resolve a creator account from a verified Google profile: find-or-create by
+ * email, mark verified, and link any proposals submitted with this email.
  */
 export async function findOrCreateCreatorFromGoogle(
   profile: GoogleProfile,
