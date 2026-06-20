@@ -64,7 +64,7 @@ export function AuthScreen({ mode, intent, plan, error }: AuthScreenProps) {
       >
         <div className="absolute -top-28 left-1/2 h-80 w-80 -translate-x-1/2 rounded-full bg-white/35 blur-3xl sm:left-24 sm:translate-x-0" />
         <div className="absolute -right-32 -bottom-40 h-96 w-96 rounded-full bg-zinc-950/15 blur-3xl" />
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_1px_1px,rgba(9,9,11,0.16)_1px,transparent_0)] bg-size-[22px_22px] opacity-35" />
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_1px_1px,rgba(9,9,11,0.25)_1px,transparent_0)] bg-size-[22px_22px] opacity-45" />
       </div>
 
       <div className="px-4 pt-4 sm:px-6">
