@@ -29,7 +29,9 @@ A lightweight micro-SaaS for Instagram brands to automate creator collaboration 
 npm install
 ```
 
-### 2. Provision the database (Neon via Vercel)
+### 2. Provision the database
+
+**Option A — Neon via Vercel**
 
 ```bash
 vercel login
@@ -38,13 +40,21 @@ vercel integration add neon      # auto-provisions Neon + injects env vars
 vercel env pull .env.local       # writes DATABASE_URL / DATABASE_URL_UNPOOLED
 ```
 
+**Option B — local Postgres**
+
+```bash
+createdb collab   # or any local Postgres database
+cp .env.example .env.local
+# set DATABASE_URL and DATABASE_URL_UNPOOLED to your local connection string
+```
+
 Then add an auth secret to `.env.local`:
 
 ```bash
 echo "AUTH_SECRET=\"$(openssl rand -base64 32)\"" >> .env.local
 ```
 
-See `.env.example` for all variables. If you bring your own Postgres, just set `DATABASE_URL` (and `DATABASE_URL_UNPOOLED` for migrations) in `.env.local`.
+See `.env.example` for all variables. Neon URLs use the serverless adapter; other Postgres URLs use the TCP `pg` adapter automatically.
 
 ### 3. Run migrations and seed
 
